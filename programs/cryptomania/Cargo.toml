@@ -1,0 +1,27 @@
+[package]
+name = "cryptomania"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Post-quantum verifiable randomness for Solana: verifies Merkle-table VRF proofs (anthropics/crypto-notes note 000013) on chain."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pinocchio = "0.11.1"
+pinocchio-system = "0.6.1"
+solana-sha256-hasher = { version = "3.1.0", default-features = false }
+solana-address = { version = "2.6.0", default-features = false, features = ["decode"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+# Own workspace: not part of any other build.
+[workspace]

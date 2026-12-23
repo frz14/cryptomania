@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · Cryptomania</title>
+<meta name="description" content="Request post-quantum verifiable randomness from a Solana program: quick start in TypeScript and Rust, concepts, instruction and account reference, running an oracle, verifying a roll and the trust model.">
+<link rel="canonical" href="https://cryptomania-preview.frzlabs.workers.dev/docs">
+<meta property="og:title" content="Cryptomania docs">
+<meta property="og:description" content="Post-quantum verifiable randomness for Solana programs: request, callback, verify.">
+<meta property="og:image" content="https://cryptomania-preview.frzlabs.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0b13">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..600&family=Mona+Sans:wdth,wght@75..125,300..800&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="mark" href="/" aria-label="Cryptomania home">cryptoman<span class="i">ı</span>a</a>
+  <nav class="nav" aria-label="Main"><a href="/explorer">Explorer</a><a href="/docs" aria-current="page">Docs</a><a href="/verify">Verify</a></nav>
+  <div class="more">
+    <button class="more-btn" type="button" aria-expanded="false" aria-controls="moreMenu" aria-label="More links"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+    <div class="menu" id="moreMenu" hidden>
+      <a class="sm-only" href="/explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Explorer</a>
+      <a class="sm-only" href="/docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Docs</a>
+      <a class="sm-only" href="/verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Verify a roll</a>
+      <hr class="sm-only">
+      <a href="https://github.com/frz14/cryptomania" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a>
+      <a href="/docs#trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Trust model</a>
+      <a href="/docs#oracle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><path d="M6 6h.01M6 18h.01"/></svg>Run an oracle</a>
+      <a href="/docs#api"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg>API</a>
+    </div>
+  </div>
+  <a class="btn sm" href="/#roll"><span class="l">Try a live roll</span><span class="s">Try a roll</span></a>
+</div></header>
+
+<main id="main" class="wrap docs">
+  <nav class="toc" aria-label="On this page">
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#devnet">Devnet addresses</a></li>
+      <li><a href="#quick-start">Quick start</a>
+        <ol><li><a href="#typescript">From TypeScript</a></li><li><a href="#rust">From your program</a></li></ol></li>
+      <li><a href="#concepts">Concepts</a></li>
+      <li><a href="#reference">Reference</a>
+        <ol><li><a href="#instructions">Instructions</a></li><li><a href="#accounts">Accounts</a></li><li><a href="#hashes">Hashes</a></li><li><a href="#errors">Errors</a></li></ol></li>
+      <li><a href="#oracle">Run an oracle</a></li>
+      <li><a href="#verify">Verify a roll</a></li>
+      <li><a href="#api">Site API</a></li>
+      <li><a href="#trust">Trust model</a></li>
+      <li><a href="#credits">Credits</a></li>
+    </ol>
+  </nav>
+
+  <article class="prose">
+    <nav class="toc-m" aria-label="Sections">
+      <ol>
+        <li><a href="#overview">Overview</a></li><li><a href="#devnet">Devnet</a></li><li><a href="#quick-start">Quick start</a></li><li><a href="#concepts">Concepts</a></li><li><a href="#reference">Reference</a></li><li><a href="#oracle">Run an oracle</a></li><li><a href="#verify">Verify a roll</a></li><li><a href="#api">API</a></li><li><a href="#trust">Trust model</a></li><li><a href="#credits">Credits</a></li>
+      </ol>
+    </nav>
+
+    <section id="overview">
+      <h1>Cryptomania docs</h1>
+      <p class="lede-doc">Cryptomania gives Solana programs random numbers with a proof attached. An oracle commits to all of its secrets in advance as one Merkle root. Your randomness mixes the secret of your request's slot with the hash of the Solana slot your request lands in. The oracle reveals the secret with a 656-byte opening, and the program checks it with SHA-256 before it writes your randomness.</p>
+      <div class="status">
+        <span><b>Status:</b> devnet beta. Not audited. No token.</span>
+        <span class="pid">Program <code id="pid">CMAJcfq5BG2175jLtnQ5uFgvGNw9g1ahGss2teqSfdtK</code><button class="cp" type="button" data-copy="pid" aria-label="Copy the program id"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></span>
+      </div>
+      <p class="after-status">There are two ways to get the result. <b>Pull:</b> send a request, then read the request account once it is fulfilled. <b>Push:</b> name a callback when you request, and Cryptomania calls your program with the randomness. Either way, anyone can check the roll afterwards, with nothing but the request address.</p>
+    </section>
+
+    <section id="devnet">
+      <h2>Devnet addresses</h2>
+      <p>Everything runs on Solana devnet for now, at <code>https://api.devnet.solana.com</code>. The oracle below charges a fee of 0.0001&nbsp;SOL, pays a penalty of 0.005&nbsp;SOL if it misses, and has a timeout of 150 slots. The <a href="/explorer">explorer</a> shows its live numbers.</p>
+      <dl class="addrs">
+        <div><dt>Program</dt><dd><code id="aProg">CMAJcfq5BG2175jLtnQ5uFgvGNw9g1ahGss2teqSfdtK</code><button class="cp" type="button" data-copy="aProg" aria-label="Copy the program address"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><a class="x ext" href="https://explorer.solana.com/address/CMAJcfq5BG2175jLtnQ5uFgvGNw9g1ahGss2teqSfdtK?cluster=devnet" target="_blank" rel="noopener">Explorer</a></dd></div>
+        <div><dt>Oracle</dt><dd><code id="aOracle">3EXvrzFVLn3sxAYMYLZUvF3xWfCKGenc36YV4HaBbkPp</code><button class="cp" type="button" data-copy="aOracle" aria-label="Copy the oracle address"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><a class="x ext" href="https://explorer.solana.com/address/3EXvrzFVLn3sxAYMYLZUvF3xWfCKGenc36YV4HaBbkPp?cluster=devnet" target="_blank" rel="noopener">Explorer</a></dd></div>
+        <div><dt>Key salt</dt><dd><code id="aSalt">e861d5eb14696f3c7bda2cd1c9986fff</code><button class="cp" type="button" data-copy="aSalt" aria-label="Copy the key salt"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></dd></div>
+        <div><dt>Key root</dt><dd><code id="aRoot">41f9d200aa2e465cdfc4623b02fba03dfc51874b5e44b7043ae40d8475b1b119</code><button class="cp" type="button" data-copy="aRoot" aria-label="Copy the key root"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></dd></div>
+        <div><dt>Coin flip example</dt><dd><code id="aFlip">FPr7VQyBeR9FwbXbZZNJhe9xjvgdLCKazk3oH9JoVBwx</code><button class="cp" type="button" data-copy="aFlip" aria-label="Copy the coin flip program address"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><a class="x ext" href="https://explorer.solana.com/address/FPr7VQyBeR9FwbXbZZNJhe9xjvgdLCKazk3oH9JoVBwx?cluster=devnet" target="_blank" rel="noopener">Explorer</a></dd></div>
+        <div><dt>SlotHashes sysvar</dt><dd><code id="aHashes">SysvarS1otHashes111111111111111111111111111</code><button class="cp" type="button" data-copy="aHashes" aria-label="Copy the SlotHashes sysvar address"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><a class="x ext" href="https://explorer.solana.com/address/SysvarS1otHashes111111111111111111111111111?cluster=devnet" target="_blank" rel="noopener">Explorer</a></dd></div>
+      </dl>
+      <p>The key above is the oracle's first. When it rotates, the oracle account holds the new one; read it there rather than copying this page.</p>
+    </section>
+
+    <section id="quick-start">
+      <h2>Quick start</h2>
+      <p>You need an oracle's address. Each oracle sets its own fee, penalty and timeout. You pay the fee with each request, and you name the worst terms you accept, so the oracle can't change them under you.</p>
+
+      <h3 id="typescript">From TypeScript: request, then wait</h3>
+      <p>A request is one instruction. The request account's address comes from the oracle, the requester and a 32-byte seed you pick, fresh each time. Our TypeScript SDK does these steps as <code>prepareRequest</code> and <code>waitForRandomness</code>, but it isn't on npm yet, so this sketch builds the instruction with <code>@solana/kit</code>. Send it with your usual transaction code.</p>
+      <div class="code">
+        <div class="code-head"><span>request.ts</span><button class="cp" type="button" data-copy="ts1" aria-label="Copy the code"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+<pre><code id="ts1"><span class="k">import</span> {
+  address, AccountRole, createSolanaRpc, getAddressEncoder, getProgramDerivedAddress,
+} <span class="k">from</span> <span class="s">"@solana/kit"</span>;
+
+<span class="k">const</span> CRYPTOMANIA = address(<span class="s">"CMAJcfq5BG2175jLtnQ5uFgvGNw9g1ahGss2teqSfdtK"</span>);
+<span class="k">const</span> SYSTEM = address(<span class="s">"11111111111111111111111111111111"</span>);
+<span class="k">const</span> rpc = createSolanaRpc(<span class="s">"https://api.devnet.solana.com"</span>);
+
+<span class="k">async function</span> accountBytes(a) {
+  <span class="k">const</span> { value } = <span class="k">await</span> rpc.getAccountInfo(a, { encoding: <span class="s">"base64"</span>, commitment: <span class="s">"confirmed"</span> }).send();
+  <span class="k">return</span> value &amp;&amp; Uint8Array.from(atob(value.data[<span class="s">0</span>]), (c) =&gt; c.charCodeAt(<span class="s">0</span>));
+}
+
+<span class="k">export async function</span> requestInstruction(payer, oracle) {
+  <span class="k">const</span> o = <span class="k">await</span> accountBytes(oracle);
+  <span class="k">if</span> (!o) <span class="k">throw new</span> Error(<span class="s">"no oracle at "</span> + oracle);
+  <span class="k">const</span> terms = <span class="k">new</span> DataView(o.buffer);
+  <span class="k">const</span> seed = crypto.getRandomValues(<span class="k">new</span> Uint8Array(<span class="s">32</span>)); <span class="c">// fresh for every request</span>
+  <span class="k">const</span> enc = getAddressEncoder();
+  <span class="k">const</span> [request] = <span class="k">await</span> getProgramDerivedAddress({
+    programAddress: CRYPTOMANIA,
+    seeds: [<span class="s">"request"</span>, enc.encode(oracle), enc.encode(payer.address), seed],
+  });
+  <span class="k">const</span> data = <span class="k">new</span> Uint8Array(<span class="s">58</span>);
+  <span class="k">const</span> view = <span class="k">new</span> DataView(data.buffer);
+  data[<span class="s">0</span>] = <span class="s">4</span>; <span class="c">// Request</span>
+  data.set(seed, <span class="s">1</span>);
+  <span class="c">// Bounds: accept the terms as they are now. If they change first, the request fails.</span>
+  view.setBigUint64(<span class="s">33</span>, terms.getBigUint64(<span class="s">152</span>, <span class="k">true</span>), <span class="k">true</span>); <span class="c">// max_fee</span>
+  view.setBigUint64(<span class="s">41</span>, terms.getBigUint64(<span class="s">160</span>, <span class="k">true</span>), <span class="k">true</span>); <span class="c">// min_penalty</span>
+  view.setBigUint64(<span class="s">49</span>, terms.getBigUint64(<span class="s">168</span>, <span class="k">true</span>), <span class="k">true</span>); <span class="c">// max_timeout</span>
+  data[<span class="s">57</span>] = <span class="s">0</span>; <span class="c">// no callback: we will read the account</span>
+  <span class="k">const</span> instruction = {
+    programAddress: CRYPTOMANIA,
+    accounts: [
+      { address: payer.address, role: AccountRole.WRITABLE_SIGNER, signer: payer },
+      { address: oracle, role: AccountRole.WRITABLE },
+      { address: request, role: AccountRole.WRITABLE },
+      { address: SYSTEM, role: AccountRole.READONLY },
+    ],
+    data,
+  };
+  <span class="k">return</span> { instruction, request };
+}</code></pre>
+      </div>
+      <p>The payer funds the request account's rent (656 bytes) plus the oracle's fee. Once the transaction lands, poll the request until its status byte says fulfilled:</p>
+      <div class="code">
+        <div class="code-head"><span>request.ts, continued</span><button class="cp" type="button" data-copy="ts2" aria-label="Copy the code"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+<pre><code id="ts2"><span class="k">export async function</span> waitForRandomness(request) {
+  <span class="k">for</span> (;;) {
+    <span class="k">const</span> d = <span class="k">await</span> accountBytes(request);
+    <span class="k">if</span> (d?.[<span class="s">156</span>] === <span class="s">1</span>) <span class="k">return</span> d.slice(<span class="s">192</span>, <span class="s">224</span>); <span class="c">// fulfilled: the 32 random bytes</span>
+    <span class="k">if</span> (d?.[<span class="s">156</span>] === <span class="s">2</span>) <span class="k">throw new</span> Error(<span class="s">"cancelled: the oracle missed its deadline"</span>);
+    <span class="k">await new</span> Promise((r) =&gt; setTimeout(r, <span class="s">1000</span>));
+  }
+}</code></pre>
+      </div>
+      <p>When you are done, <code>Close</code> returns the request's rent to you. Check the roll first if you want to: once the account is closed, its key, slot and slot hash are gone from the chain.</p>
+
+      <h3 id="rust">From your program: request by CPI, receive by callback</h3>
+      <p>The requester must be your program's own PDA, used only for requests whose callback is your program. A user wallet or a shared router as the requester would let anyone's request carry your program's identity. Fund the PDA with the request's rent plus the oracle's fee, then CPI the request with a callback. The <code>cryptomania-sdk</code> crate builds the bytes and checks the callback. It works with pinocchio, Anchor or plain <code>solana-program</code>.</p>
+      <div class="code">
+        <div class="code-head"><span>Request by CPI (pinocchio)</span><button class="cp" type="button" data-copy="rs1" aria-label="Copy the code"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+<pre><code id="rs1"><span class="k">use</span> cryptomania_sdk::{request_data, Bounds, Callback, MAX_REQUEST_DATA, PROGRAM_ID};
+
+<span class="c">// The worst terms you accept. The request fails (6015) if the oracle's are worse.</span>
+<span class="k">let</span> bounds = Bounds { max_fee, min_penalty, max_timeout: <span class="s">400</span> };
+<span class="c">// The callback: your SETTLE instruction, with the game account passed writable.</span>
+<span class="k">let</span> accounts = [(game.address(), <span class="k">true</span>)];
+<span class="k">let</span> callback = Callback { program: &amp;crate::ID, data: &amp;[SETTLE], accounts: &amp;accounts };
+<span class="k">let mut</span> data = [<span class="s">0u8</span>; MAX_REQUEST_DATA];
+<span class="k">let</span> len = request_data(&amp;seed, &amp;bounds, Some(&amp;callback), &amp;<span class="k">mut</span> data)
+    .ok_or(ProgramError::InvalidArgument)?;
+
+<span class="k">let</span> metas = [
+    InstructionAccount::new(requester.address(), <span class="k">true</span>, <span class="k">true</span>), <span class="c">// your PDA: writable, signs</span>
+    InstructionAccount::new(oracle.address(), <span class="k">true</span>, <span class="k">false</span>),
+    InstructionAccount::new(request.address(), <span class="k">true</span>, <span class="k">false</span>),   <span class="c">// request_address(oracle, requester, seed)</span>
+    InstructionAccount::new(&amp;pinocchio_system::ID, <span class="k">false</span>, <span class="k">false</span>),
+];
+invoke_signed(
+    &amp;InstructionView { program_id: &amp;PROGRAM_ID, accounts: &amp;metas, data: &amp;data[..len] },
+    &amp;[&amp;*requester, &amp;*oracle, &amp;*request, &amp;*system],
+    &amp;[Signer::from(&amp;requester_seeds)],
+)?;
+<span class="c">// Store `request` in your game: the callback must answer this one.</span></code></pre>
+      </div>
+      <p>After the oracle fulfils, anyone can send <code>Callback</code>, and Cryptomania calls <code>SETTLE</code> once. Before you trust the bytes, check two things. <b>The first account is your requester's identity PDA, and it signed.</b> It is the PDA <code>["identity", requester]</code>, so only Cryptomania can sign for it, and no other requester's identity will pass. <b>The requester in the data is your own PDA.</b> Then match the request in the data to the one you stored.</p>
+      <div class="code">
+        <div class="code-head"><span>The callback</span><button class="cp" type="button" data-copy="rs2" aria-label="Copy the code"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+<pre><code id="rs2"><span class="k">use</span> cryptomania_sdk::check_callback;
+
+<span class="c">// accounts: your requester's identity (signer), then the ones you listed.</span>
+<span class="c">// data: what follows your SETTLE byte, requester (32) || request (32) || randomness (32).</span>
+<span class="k">fn</span> settle(accounts: &amp;<span class="k">mut</span> [AccountView], data: &amp;[u8]) -&gt; ProgramResult {
+    <span class="k">let</span> [identity, game, ..] = accounts <span class="k">else</span> { <span class="k">return</span> Err(ProgramError::NotEnoughAccountKeys) };
+    <span class="k">let</span> roll = check_callback((identity.address(), identity.is_signer()), data, &amp;requester_pda())
+        .ok_or(ProgramError::MissingRequiredSignature)?;
+    <span class="c">// roll.request: the request this answers. It must be the one your game stored.</span>
+    <span class="c">// roll.value: the 32 random bytes.</span>
+    Ok(())
+}</code></pre>
+      </div>
+      <p>Without the crate, the same checks are: the first account is a signer at <code>find_program_address(&amp;[b"identity", my_requester.as_ref()], &amp;CRYPTOMANIA)</code>, and <code>data[..32]</code> equals your requester PDA. A closed request can be made again with the same seed and gives a different result, which is one more reason to match the request you stored.</p>
+      <p>Fulfil and callback are separate instructions, and oracles send them in separate transactions, so a callback that fails can't undo the proof or make the oracle miss its deadline.</p>
+    </section>
+
+    <section id="concepts">
+      <h2>Concepts</h2>
+      <dl>
+        <dt>Oracle</dt>
+        <dd>The account at <code>["oracle", authority]</code>, one per authority. It holds the current key, the terms (fee, penalty, timeout) and the stake.</dd>
+        <dt>Key</dt>
+        <dd>48 bytes: a 16-byte salt and the 32-byte Merkle root over 1,048,576 leaves, one per slot. Each leaf hashes a 16-byte secret that the oracle derives from a private 32-byte seed. Posting the key fixes every secret. A seed must serve one key only.</dd>
+        <dt>Slot</dt>
+        <dd>One of the key's 1,048,576 positions. Each request takes the next unused slot, in order. A slot serves one request only, because opening it makes its secret public.</dd>
+        <dt>Request</dt>
+        <dd>The account at <code>["request", oracle, requester, seed]</code>. It records the key and slot it was given, the fee and penalty, the deadline, the callback if any and, once fulfilled, the slot hash and the randomness.</dd>
+        <dt>Bounds</dt>
+        <dd>The worst fee, penalty and timeout a requester accepts, sent with the request. If the oracle's terms are worse when the request lands, it fails with <code>TermsChanged</code> instead of costing more. Read the terms just before you send and pass them.</dd>
+        <dt>Slot hash</dt>
+        <dd>The hash of the Solana slot a request landed in, as recorded in the SlotHashes sysvar. Nobody knows it until that slot is done, and it goes into the request's message, so nobody can know the randomness before the request lands.</dd>
+        <dt>Message</dt>
+        <dd>What a slot's output is computed on: the 25-byte tag <code>cryptomania/v2/randomness</code>, the program id, the request address and the slot hash, 121 bytes in all.</dd>
+        <dt>Fulfil</dt>
+        <dd>From the Solana slot after the request, anyone can send <code>Fulfill</code> with the slot's opening: its 16-byte secret and 20 sibling hashes, 656 bytes. The program copies the slot hash from SlotHashes into the request, hashes from the leaf to the root and, if it lands on the root, writes the randomness and pays the fee to the oracle. The opening is the permission, so it doesn't matter who sends it.</dd>
+        <dt>Callback</dt>
+        <dd>If the request named one, anyone can then send <code>Callback</code>. Cryptomania calls your program once, signed by your requester's identity PDA <code>["identity", requester]</code>. The data is your prefix, then the requester, the request and the randomness.</dd>
+        <dt>Timeout and penalty</dt>
+        <dd>A request's deadline is the slot it landed in plus the oracle's timeout, 50 to 400 slots. If it is still pending after that, the requester sends <code>Cancel</code>: the fee comes back and the oracle pays the penalty from its stake. Pending penalties are locked. A request is refused unless the stake covers them, and the oracle can't withdraw below its rent plus the locked amount.</dd>
+        <dt>Rotation</dt>
+        <dd><code>RotateKey</code> sets a new key that becomes current 150 slots later, about a minute. Requests already made keep their key. The delay stops an authority from swapping keys after it has seen a request. The program refuses a key equal to the current or pending one, but it can't know older keys, so every key needs a fresh seed.</dd>
+      </dl>
+    </section>
+
+    <section id="reference">
+      <h2>Reference</h2>
+      <p>Program <code>CMAJcfq5BG2175jLtnQ5uFgvGNw9g1ahGss2teqSfdtK</code> on devnet, interface v2. The first byte of instruction data picks the instruction. Integers are little-endian, with no padding between fields.</p>
+
+      <h3 id="instructions">Instructions</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>#</th><th>Name</th><th>Accounts</th><th>Data after the first byte</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>InitOracle</td><td>authority (signer, writable), oracle (writable), system program</td><td>salt (16), root (32), fee u64, penalty u64, timeout u64</td></tr>
+          <tr><td>1</td><td>RotateKey</td><td>authority (signer), oracle (writable)</td><td>salt (16), root (32). Current 150 slots later. Refused if it equals the current or pending key</td></tr>
+          <tr><td>2</td><td>SetTerms</td><td>authority (signer), oracle (writable)</td><td>fee, penalty, timeout (u64 each). New requests only</td></tr>
+          <tr><td>3</td><td>Withdraw</td><td>authority (signer), oracle (writable), recipient (writable)</td><td>amount u64. Keeps rent plus locked</td></tr>
+          <tr><td>4</td><td>Request</td><td>requester (signer, writable), oracle (writable), request (writable), system program</td><td>seed (32), max_fee u64, min_penalty u64, max_timeout u64, has_callback u8. If 1: program (32), len u8 (at most 32), data, n u8 (at most 10), then n × (address 32, writable u8)</td></tr>
+          <tr><td>5</td><td>Fulfill</td><td>oracle (writable), request (writable), SlotHashes sysvar</td><td>proof (656). Anyone, from the slot after the request until its slot hash leaves SlotHashes (512 slots)</td></tr>
+          <tr><td>6</td><td>Callback</td><td>request (writable), callback program, identity, then the n listed accounts in order</td><td>none. Anyone, once, after Fulfill</td></tr>
+          <tr><td>7</td><td>Cancel</td><td>requester (signer, writable), oracle (writable), request (writable)</td><td>none. After the deadline, while pending. Refunds the fee and pays the penalty</td></tr>
+          <tr><td>8</td><td>Close</td><td>requester (signer, writable), request (writable)</td><td>none. When not pending. Returns the rent</td></tr>
+        </tbody>
+      </table></div>
+      <p>The timeout must be between 50 and 400 slots, so every request can be fulfilled or cancelled while its slot hash is still in SlotHashes. The callback's CPI data is <code>callback data || requester (32) || request (32) || randomness (32)</code>, and its accounts are the requester's identity PDA (signer, read-only) followed by the listed accounts with their writable flags. If someone sends lamports to an oracle or request address before it exists, <code>InitOracle</code> and <code>Request</code> adopt it; an address that already holds data is refused.</p>
+      <p>Measured in the program's LiteSVM suite: <code>Request</code> about 4,300 compute units, <code>Fulfill</code> about 4,000, and <code>Callback</code> about 5,600 with the example coin flip's settle inside it.</p>
+
+      <h3 id="accounts">Accounts and addresses</h3>
+      <p>PDAs: oracle <code>["oracle", authority]</code>, request <code>["request", oracle, requester, seed]</code>, identity <code>["identity", requester]</code>.</p>
+      <p><b>Oracle</b>, 224 bytes, discriminator <code>CMORACLE</code>.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Offset</th><th>Field</th><th>Type</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>discriminator</td><td>[8]</td></tr>
+          <tr><td>8</td><td>authority</td><td>[32]</td></tr>
+          <tr><td>40</td><td>salt</td><td>[16]</td></tr>
+          <tr><td>56</td><td>root</td><td>[32]</td></tr>
+          <tr><td>88</td><td>next_slot</td><td>u32</td></tr>
+          <tr><td>92</td><td>key_count</td><td>u32</td></tr>
+          <tr><td>96</td><td>pending_salt</td><td>[16]</td></tr>
+          <tr><td>112</td><td>pending_root</td><td>[32]</td></tr>
+          <tr><td>144</td><td>pending_activation (slot, 0 for none)</td><td>u64</td></tr>
+          <tr><td>152</td><td>fee (lamports)</td><td>u64</td></tr>
+          <tr><td>160</td><td>penalty (lamports)</td><td>u64</td></tr>
+          <tr><td>168</td><td>timeout (slots)</td><td>u64</td></tr>
+          <tr><td>176</td><td>locked</td><td>u64</td></tr>
+          <tr><td>184</td><td>pending_count</td><td>u64</td></tr>
+          <tr><td>192</td><td>total_requests</td><td>u64</td></tr>
+          <tr><td>200</td><td>total_fulfilled</td><td>u64</td></tr>
+          <tr><td>208</td><td>total_cancelled</td><td>u64</td></tr>
+          <tr><td>216</td><td>bump</td><td>u8</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Request</b>, 656 bytes, discriminator <code>CMREQST2</code>.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Offset</th><th>Field</th><th>Type</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>discriminator</td><td>[8]</td></tr>
+          <tr><td>8</td><td>oracle</td><td>[32]</td></tr>
+          <tr><td>40</td><td>requester</td><td>[32]</td></tr>
+          <tr><td>72</td><td>seed</td><td>[32]</td></tr>
+          <tr><td>104</td><td>salt</td><td>[16]</td></tr>
+          <tr><td>120</td><td>root</td><td>[32]</td></tr>
+          <tr><td>152</td><td>vrf_slot</td><td>u32</td></tr>
+          <tr><td>156</td><td>status: 0 pending, 1 fulfilled, 2 cancelled</td><td>u8</td></tr>
+          <tr><td>157</td><td>callback_state: 0 none, 1 waiting, 2 done</td><td>u8</td></tr>
+          <tr><td>158</td><td>callback_accounts_len</td><td>u8</td></tr>
+          <tr><td>159</td><td>callback_data_len</td><td>u8</td></tr>
+          <tr><td>160</td><td>requested_at (slot)</td><td>u64</td></tr>
+          <tr><td>168</td><td>fee</td><td>u64</td></tr>
+          <tr><td>176</td><td>penalty</td><td>u64</td></tr>
+          <tr><td>184</td><td>deadline (slot)</td><td>u64</td></tr>
+          <tr><td>192</td><td>randomness</td><td>[32]</td></tr>
+          <tr><td>224</td><td>callback_program</td><td>[32]</td></tr>
+          <tr><td>256</td><td>callback_data</td><td>[32]</td></tr>
+          <tr><td>288</td><td>callback_accounts: 10 × (address 32, writable u8)</td><td>[330]</td></tr>
+          <tr><td>618</td><td>bump</td><td>u8</td></tr>
+          <tr><td>624</td><td>slot_hash (set by Fulfill)</td><td>[32]</td></tr>
+        </tbody>
+      </table></div>
+      <p>To list an oracle's pending requests, call <code>getProgramAccounts</code> with a <code>dataSize</code> of 656, a <code>memcmp</code> at offset 8 equal to the oracle address, and a <code>memcmp</code> at offset 156 equal to the byte 0 (<code>"1"</code> in base58).</p>
+
+      <h3 id="hashes">Hashes</h3>
+      <p>H is SHA-256. <code>be32</code> is a 4-byte big-endian integer and <code>be64</code> an 8-byte one. These must match byte for byte.</p>
+      <div class="code">
+        <div class="code-head"><span>The Merkle table (note 000013, the table scheme)</span></div>
+<pre><code>salt         = first 16 bytes of H(be32(1) || seed)                <span class="c"># oracle only</span>
+secret(slot) = first 16 bytes of H(be32(2) || seed || be32(slot))  <span class="c"># oracle only</span>
+leaf(slot)   = H(be32(4) || salt || be32(slot) || secret)
+parent(l, r) = H(be32(5) || l || r)
+root         = Merkle root over leaves 0 .. 2^20 - 1, pairs (2k, 2k + 1)
+output       = H(be32(6) || salt || root || be32(slot) || be32(1) || secret || be64(len(msg)) || msg)
+
+proof (656)   = secret (16) || sibling 0 .. 19 (32 each), sibling 0 beside the leaf
+climb         = at each level, if index is even: node = parent(node, sibling)
+                else node = parent(sibling, node); then index = index / 2
+message (121) = "cryptomania/v2/randomness" || program id (32) || request address (32)
+                || slot hash (32)
+randomness    = output(slot, message)</code></pre>
+      </div>
+
+      <h3 id="errors">Errors</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Code</th><th>Name</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>6000</td><td>WrongAccount</td><td>The oracle passed isn't the request's oracle</td></tr>
+          <tr><td>6001</td><td>NotAuthority</td><td>The signer isn't the oracle's authority</td></tr>
+          <tr><td>6002</td><td>BadTerms</td><td>The timeout is outside 50 to 400 slots</td></tr>
+          <tr><td>6003</td><td>KeyExhausted</td><td>All 1,048,576 slots of the key are used. The oracle must rotate</td></tr>
+          <tr><td>6004</td><td>InsufficientStake</td><td>The stake doesn't cover rent, locked penalties and this request's penalty</td></tr>
+          <tr><td>6005</td><td>NotPending</td><td>The request is already fulfilled or cancelled</td></tr>
+          <tr><td>6006</td><td>InvalidProof</td><td>The opening is the wrong length, or its climb misses the root</td></tr>
+          <tr><td>6007</td><td>TooEarly</td><td>Cancel before the deadline has passed</td></tr>
+          <tr><td>6008</td><td>StillPending</td><td>Close while the request is pending</td></tr>
+          <tr><td>6009</td><td>NoCallback</td><td>No callback is waiting: none was named, the request isn't fulfilled, or it already ran</td></tr>
+          <tr><td>6010</td><td>CallbackMismatch</td><td>The program or accounts differ from the ones the request listed</td></tr>
+          <tr><td>6011</td><td>BadCallback</td><td>The callback is invalid: too much data, too many accounts, or a forbidden program</td></tr>
+          <tr><td>6012</td><td>NotRequester</td><td>The signer isn't the request's requester</td></tr>
+          <tr><td>6013</td><td>BelowLocked</td><td>The withdrawal would leave less than rent plus locked penalties</td></tr>
+          <tr><td>6014</td><td>WrongPda</td><td>An address isn't the PDA it should be</td></tr>
+          <tr><td>6015</td><td>TermsChanged</td><td>The oracle's fee, penalty or timeout is worse than the request's bounds</td></tr>
+          <tr><td>6016</td><td>SlotHashUnavailable</td><td>The request's slot hash isn't in SlotHashes: too early, so retry from the next slot, or too late, and only Cancel settles it</td></tr>
+          <tr><td>6017</td><td>KeyReused</td><td>The new key equals the current or pending key</td></tr>
+          <tr><td>6018</td><td>AccountInUse</td><td>The oracle or request address already holds data</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="oracle">
+      <h2>Run an oracle</h2>
+      <p>Anyone can run one, with their own key and their own stake. An oracle is a seed, a key and a loop that answers requests.</p>
+      <ol>
+        <li><b>Make a seed.</b> 32 random bytes. It is the only secret. Make a fresh one for every key: two keys from one seed share their secrets, and the opened slots of an old key are public.</li>
+        <li><b>Build the key.</b> Derive the salt and the 1,048,576 secrets from the seed, hash them into leaves and pair them up to the root, as in <a href="#hashes">Hashes</a>. Anthropic's Rust crate does this in about 160 ms by its own benchmark.</li>
+        <li><b>Create the oracle.</b> Send <code>InitOracle</code> with the salt, the root, your fee, your penalty and your timeout of 50 to 400 slots. The account is the PDA <code>["oracle", your authority]</code>.</li>
+        <li><b>Stake it.</b> Send SOL to the oracle address with a plain transfer. Each pending request locks its penalty, and a request is refused unless your stake covers it.</li>
+        <li><b>Fulfil requests.</b> List pending requests with <code>getProgramAccounts</code> (filters in <a href="#accounts">Accounts</a>). From the slot after each request, send <code>Fulfill</code> with that slot's opening, in a transaction of its own, before the deadline. On <code>SlotHashUnavailable</code>, retry from the next slot. The fee moves into the oracle account.</li>
+        <li><b>Then run the callbacks.</b> Send each waiting <code>Callback</code> in a later transaction. Never bundle it with the <code>Fulfill</code>: if the callback failed, the bundle would publish your proof without landing it, and after the deadline the requester could cancel and take the penalty.</li>
+        <li><b>Rotate before you run out.</b> After 1,048,576 requests the key is used up. Send <code>RotateKey</code> with a key from a new seed. It becomes current 150 slots later; keep the old seed until its requests are settled.</li>
+        <li><b>Withdraw</b> earnings with <code>Withdraw</code>. The account always keeps its rent plus the penalties still locked. <code>SetTerms</code> changes the fee, penalty and timeout for new requests.</li>
+      </ol>
+      <p>Our TypeScript oracle node does steps 5 and 6, with commands for the key, the oracle and rotation. It isn't published yet. Don't run an oracle on a validator that produces blocks: the <a href="#trust">trust model</a> says why.</p>
+    </section>
+
+    <section id="verify">
+      <h2>Verify a roll</h2>
+      <p>Every roll can be checked by anyone, without trusting the oracle. <a href="/verify">The verify page</a> does it in your browser: paste a request address and it re-runs the hashes. By hand, it goes like this.</p>
+      <ol>
+        <li>Read the request account: <code>salt</code>, <code>root</code>, <code>vrf_slot</code>, <code>randomness</code> and <code>slot_hash</code>.</li>
+        <li>Find its <code>Fulfill</code> transaction among the request's signatures. The proof is the 656 bytes after the instruction's first byte. It isn't stored in the account.</li>
+        <li>Climb: hash the leaf, then one parent per level, 21 SHA-256 calls. The result must equal the root.</li>
+        <li>Hash the output over the 121-byte message. It must equal the randomness in the account.</li>
+      </ol>
+      <div class="code">
+        <div class="code-head"><span>verify.js</span><button class="cp" type="button" data-copy="js1" aria-label="Copy the code"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+<pre><code id="js1"><span class="c">// sha256(...parts) returns 32 bytes. salt, root, slot, slotHash and randomness come from the request account.</span>
+<span class="k">const</span> be32 = (n) =&gt; <span class="k">new</span> Uint8Array([n &gt;&gt;&gt; <span class="s">24</span>, (n &gt;&gt;&gt; <span class="s">16</span>) &amp; <span class="s">255</span>, (n &gt;&gt;&gt; <span class="s">8</span>) &amp; <span class="s">255</span>, n &amp; <span class="s">255</span>]);
+<span class="k">const</span> secret = proof.subarray(<span class="s">0</span>, <span class="s">16</span>);
+<span class="k">let</span> node = sha256(be32(<span class="s">4</span>), salt, be32(slot), secret);              <span class="c">// the leaf</span>
+<span class="k">for</span> (<span class="k">let</span> level = <span class="s">0</span>, i = slot; level &lt; <span class="s">20</span>; level++, i &gt;&gt;&gt;= <span class="s">1</span>) {
+  <span class="k">const</span> sibling = proof.subarray(<span class="s">16</span> + <span class="s">32</span> * level, <span class="s">48</span> + <span class="s">32</span> * level);
+  node = i % <span class="s">2</span> === <span class="s">0</span> ? sha256(be32(<span class="s">5</span>), node, sibling) : sha256(be32(<span class="s">5</span>), sibling, node);
+}
+<span class="c">// node must equal root. Then the message: tag || program id || request address || slot hash.</span>
+<span class="k">const</span> message = concat(utf8(<span class="s">"cryptomania/v2/randomness"</span>), programId, requestAddress, slotHash);
+<span class="k">const</span> length = <span class="k">new</span> Uint8Array([<span class="s">0</span>, <span class="s">0</span>, <span class="s">0</span>, <span class="s">0</span>, <span class="s">0</span>, <span class="s">0</span>, <span class="s">0</span>, <span class="s">121</span>]);        <span class="c">// be64(121)</span>
+<span class="k">const</span> output = sha256(be32(<span class="s">6</span>), salt, root, be32(slot), be32(<span class="s">1</span>), secret, length, message);
+<span class="c">// output must equal the request's randomness.</span></code></pre>
+      </div>
+      <p>What this still trusts: the RPC you read the account and its history from, and the program for the slot hash it copied from SlotHashes, since no RPC call returns it. Verify before the request is closed.</p>
+    </section>
+
+    <section id="api">
+      <h2>Site API</h2>
+      <p>This site runs an API in front of its oracle node, for the explorer and the live roll. It answers JSON, reads only what the node has seen or devnet holds, and lets any site call its GET routes. Errors come back as <code>{"error": code, "message": sentence}</code>; show the sentence.</p>
+      <p class="ep"><span class="verb">GET</span><code>/api/stats</code></p>
+      <p>The oracle and the node: <code>cluster</code>, <code>programId</code>, <code>oracle</code>, <code>stakeLamports</code>, <code>feeLamports</code>, <code>penaltyLamports</code>, <code>timeoutSlots</code>, <code>keyRoot</code>, <code>slotsUsed</code>, <code>slotsTotal</code>, <code>answered</code>, <code>answered24h</code>, <code>medianAnswerMs</code>, <code>nodeOnline</code> and <code>lastTickAt</code> (ms since 1970).</p>
+      <p class="ep"><span class="verb">GET</span><code>/api/requests?limit=50</code></p>
+      <p>Recent requests, newest first, at most 100. Each has <code>request</code>, <code>requester</code>, <code>status</code> (<code>pending</code>, <code>fulfilled</code> or <code>cancelled</code>), <code>requestedSlot</code>, <code>vrfSlot</code>, <code>randomness</code> (hex), <code>fulfillSignature</code>, <code>answerMs</code>, <code>fulfilledAt</code> and <code>demo</code>, true for the site's own rolls. <code>answerMs</code> counts slots from request to answer at 400&nbsp;ms each.</p>
+      <p class="ep"><span class="verb">GET</span><code>/api/request/:address</code></p>
+      <p>One request, with the inputs of its proof as hex: <code>oracle</code>, <code>salt</code>, <code>root</code>, <code>slotHash</code> and the 656-byte <code>proof</code>, null until it is answered. With them you can re-run the check after the request account is closed. Unknown addresses get a 404.</p>
+      <p class="ep"><span class="verb">POST</span><code>/api/roll</code></p>
+      <p>A real devnet request, paid by the site's demo wallet and answered by the oracle: <code>{"request", "signature"}</code>. One every 15 seconds per caller and 300 a day; past that you get a 429 with a <code>Retry-After</code> header. A 503 means rolls are paused, for example when the demo wallet runs low. Not open to other sites.</p>
+      <p class="ep"><span class="verb">POST</span><code>/api/poke</code></p>
+      <p>Body <code>{"request": address}</code>. Asks the node to look at a pending request now instead of on its next pass, and returns its status.</p>
+      <p>Lookups of requests the node hasn't seen read devnet once each, at most one a second per caller.</p>
+    </section>
+
+    <section id="trust">
+      <h2>Trust model and limits</h2>
+      <dl>
+        <dt>Nobody can predict an output before its request lands</dt>
+        <dd>The output mixes the oracle's committed secret with the hash of the Solana slot the request landed in. The secret was fixed when the key was posted, and the slot hash doesn't exist until that slot is done.</dd>
+        <dt>One weakness is left: slot leaders</dt>
+        <dd>The validator that produces a request's slot sees that slot's hash first, and can change it by changing what goes into its block. A leader working with the oracle could try many versions of its slot, or push the request into a later slot, and pick the output it likes. Keep the value at risk per request small, and run oracles apart from validators.</dd>
+        <dt>The oracle can withhold</dt>
+        <dd>It knows a request's output once the request's slot is done. If it never fulfils, the requester cancels after the timeout and gets the fee back plus the penalty from the oracle's stake. Pick an oracle with no stake in your game, whose penalty is larger than anything it could win by staying silent.</dd>
+        <dt>Post-quantum</dt>
+        <dd>Security rests only on SHA-256 behaving like a random oracle, an ideal hash function, including against quantum attackers. Note 000013 proves this in Lean. There is no curve, lattice or trusted setup. This covers the randomness and its proof. Solana transactions, ours included, are signed with Ed25519, and so is everything the oracle's authority does. A quantum computer that broke Ed25519 could take over the oracle's authority: withdraw the stake that pending requests don't lock, and rotate in a key of its own, which is public and takes 150 slots to apply. That makes it the oracle, with the limits above. It could not forge a roll from a key already posted.</dd>
+        <dt>Keys must never repeat</dt>
+        <dd>The opened slots of a key are public. The program refuses the current and pending key, and the oracle must make a fresh seed for every key.</dd>
+        <dt>The upgrade authority</dt>
+        <dd>Whoever holds the program's upgrade authority can replace the program and take every stake and escrowed fee. The program must be made immutable before mainnet.</dd>
+        <dt>What is not proved</dt>
+        <dd>The Lean proofs cover Anthropic's Rust crate, not our on-chain re-implementation of the verifier. Ours is tested against that crate's outputs.</dd>
+        <dt>Limits</dt>
+        <dd>A key has 1,048,576 slots, then the oracle must rotate. Callback data is at most 32 bytes, with at most 10 accounts. The timeout is 50 to 400 slots, and a request can be fulfilled until its slot hash leaves SlotHashes, 512 slots after it landed.</dd>
+      </dl>
+    </section>
+
+    <section id="credits">
+      <h2>Credits and licence</h2>
+      <p>The VRF is the open design in <a href="https://github.com/anthropics/crypto-notes/tree/main/notes/000013-pq-vrf" target="_blank" rel="noopener">anthropics/crypto-notes, note 000013</a>: the Merkle table, released on 22 December 2026 under MIT or CC0. The note says its proof works essentially as in iVRF (ePrint 2022/993). Cryptomania is an independent project. Anthropic didn't make it and doesn't run or endorse it.</p>
+      <p>The name is Impagliazzo's, from 1995, for the world in which public-key cryptography exists. Note 000018 in the same repository is a theory result about that world. Nothing here uses it.</p>
+      <p>Cryptomania's program and SDKs are released under the MIT licence.</p>
+    </section>
+  </article>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <a class="mark" href="/" aria-label="Cryptomania home">cryptoman<span class="i">ı</span>a</a>
+  <p>The VRF is the open Merkle-table design in <a class="lnk" href="https://github.com/anthropics/crypto-notes/tree/main/notes/000013-pq-vrf" target="_blank" rel="noopener">anthropics/crypto-notes, note 000013</a> (MIT or CC0). Cryptomania is an independent project, not made or endorsed by Anthropic. Devnet beta, not audited.</p>
+  <nav aria-label="Footer"><a href="/explorer">Explorer</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/frz14/cryptomania" target="_blank" rel="noopener">GitHub</a></nav>
+</div></footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

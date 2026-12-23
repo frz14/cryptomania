@@ -1,0 +1,14 @@
+{
+  "name": "cryptomania-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node ../ts/node_modules/typescript/bin/tsc -p tsconfig.json",
+    "test": "node test/vrf.test.mjs && node --test test/api.test.ts test/api-host.test.ts",
+    "build": "wrangler deploy --dry-run --outdir ../.wrangler/dry",
+    "deploy:preview": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

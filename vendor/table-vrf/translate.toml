@@ -1,0 +1,23 @@
+module = "TableVrf"
+features = ["portable"]
+split = true
+start = ["crate::table", "crate::chain_tree", "crate::lottery", "crate::types"]
+opaque = ["crate::hash"]
+exclude = [
+    "{impl core::fmt::Debug for _}",
+    "{impl core::hash::Hash for _}",
+    "{impl core::ops::drop::Drop for _}",
+    "{impl core::marker::Destruct for _}",
+    "crate::types::_::erase",
+    "crate::chains::_::erase",
+    "crate::lottery::owner::_::erase",
+    "crate::sha256::_::erase",
+]
+
+# The hash module alone, with SHA-256 below it.
+[[more]]
+module = "TableVrfHash"
+namespace = "table_vrf_hash"
+start = ["crate::hash"]
+opaque = []
+split = false

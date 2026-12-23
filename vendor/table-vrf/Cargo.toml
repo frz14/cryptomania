@@ -1,0 +1,34 @@
+[package]
+name = "table-vrf"
+version = "0.1.0"
+description = "Indexed VRFs and a lottery from SHA-256 alone"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+vrf-primitives = { path = "../vrf-primitives" }
+
+[features]
+# Gives the build that is translated to Lean: no backend for one processor.
+portable = []
+
+[[bench]]
+name = "timing"
+harness = false
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "warn"
+# Loops go by index, and conditions are nested, since these forms translate to Lean.
+needless_range_loop = "allow"
+manual_memcpy = "allow"
+collapsible_if = "allow"
+vec_init_then_push = "allow"
+
+# The tests build full-size keys. Overflow checks and debug assertions stay on.
+[profile.test]
+opt-level = 3

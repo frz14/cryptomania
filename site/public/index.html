@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptomania · post-quantum verifiable randomness for Solana</title>
+<meta name="description" content="Verifiable randomness for Solana programs, proved with SHA-256 alone. A 656-byte proof, checked on chain in 21 hashes. No elliptic curve in the proof for a quantum computer to break. Live on devnet.">
+<link rel="canonical" href="https://cryptomania-preview.frzlabs.workers.dev/">
+<meta property="og:title" content="Cryptomania">
+<meta property="og:description" content="Verifiable randomness for Solana, with proofs no quantum computer can forge. Proved with SHA-256 alone, checked on chain.">
+<meta property="og:image" content="https://cryptomania-preview.frzlabs.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0b13">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..600&family=Mona+Sans:wdth,wght@75..125,300..800&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/land.css">
+</head>
+<body class="land">
+<header class="top"><div class="bar">
+  <a class="mark" href="/" aria-label="Cryptomania home">cryptoman<span class="i">ı</span>a</a>
+  <nav class="nav" aria-label="Main"><a href="/explorer">Explorer</a><a href="/docs">Docs</a><a href="/verify">Verify</a></nav>
+  <div class="more">
+    <button class="more-btn" type="button" aria-expanded="false" aria-controls="moreMenu" aria-label="More links"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+    <div class="menu" id="moreMenu" hidden>
+      <a class="sm-only" href="/explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Explorer</a>
+      <a class="sm-only" href="/docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Docs</a>
+      <a class="sm-only" href="/verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Verify a roll</a>
+      <hr class="sm-only">
+      <a href="https://github.com/frz14/cryptomania" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a>
+      <a href="/docs#trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Trust model</a>
+      <a href="/docs#oracle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><path d="M6 6h.01M6 18h.01"/></svg>Run an oracle</a>
+      <a href="/docs#api"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg>API</a>
+    </div>
+  </div>
+  <a class="btn sm" href="#stage" id="topTry"><span class="l">Try a live roll</span><span class="s">Try a roll</span></a>
+</div></header>
+
+<main id="main">
+  <section class="hero wrap">
+    <div class="pitch">
+      <h1>Verifiable randomness for Solana, with proofs no quantum computer can forge.</h1>
+      <p class="lede">Your program asks for a random number. The oracle answers with a <b>656-byte proof made only of SHA-256 hashes</b>, and Solana <b>checks it on chain in 21 hashes</b> before your program sees the result. The proof has no elliptic curve in it, so Shor's algorithm has nothing to break.</p>
+      <div class="cta"><button class="btn lg" id="try" type="button">Try a live roll</button><a class="btn ghost lg" href="/docs">Docs</a></div>
+      <dl class="stats" id="stats" hidden>
+        <div data-k="answered" hidden><dt>requests answered</dt><dd></dd></div>
+        <div data-k="median" hidden><dt>median answer time</dt><dd></dd></div>
+        <div data-k="stake" hidden><dt>oracle stake</dt><dd></dd></div>
+        <div data-k="node" hidden><dt>oracle node</dt><dd></dd></div>
+      </dl>
+    </div>
+
+    <div class="stage" id="stage">
+      <figure class="seal" id="seal">
+        <svg id="sealSvg" viewBox="0 0 1000 1000" role="img" aria-labelledby="sealTitle"><title id="sealTitle">The oracle's key drawn as a tree: 1,048,576 secrets round the rim and one root in the middle. Each roll lights the path from its slot to the root, and the root shows the roll's 256 random bits.</title></svg>
+        <span class="leaf-tag" id="leafTag" hidden>slot <b id="leafNum"></b></span>
+      </figure>
+      <div class="receipt" id="receipt">
+        <div class="r-roll" id="rRoll">
+          <p class="r-head"><b id="rWhat">Loading the latest roll…</b><span id="rMeta"></span></p>
+          <code class="r-hex" id="rHex"><span>········ ········ ········ ········</span><span>········ ········ ········ ········</span></code>
+          <p class="r-acts" id="rActs"></p>
+        </div>
+        <ol class="r-steps off" id="rSteps">
+          <li id="s1"><i></i><span class="t">Sending the request</span><span class="v"></span></li>
+          <li id="s2"><i></i><span class="t">Landing in a Solana slot</span><span class="v"></span></li>
+          <li id="s3"><i></i><span class="t">Waiting for the oracle</span><span class="v"></span></li>
+          <li id="s4"><i></i><span class="t">Checking the proof in your browser</span><span class="v"></span></li>
+        </ol>
+      </div>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="sec wrap film-sec" id="how">
+    <h2>One roll, start to finish</h2>
+    <p class="sub" id="filmSub">Scroll through a real roll on devnet. Every number in it was read from the chain.</p>
+  </section>
+  <div class="wrap scrolly">
+    <!-- The film plays the steps beside it, which carry the content for screen readers. -->
+    <div class="stage-wrap">
+      <div class="fstage" id="fstage" aria-hidden="true">
+        <div class="film" id="film">
+          <div class="chrome"><span class="f-req" id="fReq"></span><span class="prog"><i></i><i></i><i></i><i></i><i></i></span></div>
+
+          <div class="sc sc-commit" id="scCommit">
+            <svg class="mini" id="mini" viewBox="0 0 400 230"></svg>
+            <p class="cap-l"><b>1,048,576</b> secrets, one root. 16 of them drawn.</p>
+            <div class="keycard"><span>Key</span><code><i>salt</i> <b id="fSalt"></b></code><code><i>root</i> <b id="fRoot"></b></code><em>48 bytes, posted on chain</em></div>
+          </div>
+
+          <div class="sc sc-req" id="scReq">
+            <div class="belt-wrap"><div class="belt" id="belt"></div></div>
+            <div class="reqcard"><span>Request</span><code id="fReq2"></code><em>takes VRF slot <b id="fVrf"></b> of 1,048,576, the next unused</em></div>
+            <div class="hashcard" id="hashcard"><span>Slot <b id="fLanded"></b> is done. Its hash:</span><code id="fSlotHash"></code><em>Nobody knew it until now, so nobody knew the roll.</em></div>
+          </div>
+
+          <div class="sc sc-prove" id="scProve">
+            <div class="txbox"><span class="txl">Fulfill transaction</span>
+              <div class="pbar" id="pbar"></div>
+              <div class="pkey"><span><i class="k-s"></i>secret, 16 bytes</span><span><i class="k-h"></i>20 sibling hashes, 32 bytes each</span></div>
+            </div>
+            <p class="bytes"><b id="fBytes">0</b><span>of 656 bytes</span></p>
+            <p class="secret">secret <code id="fSecret"></code></p>
+          </div>
+
+          <div class="sc sc-check" id="scCheck">
+            <ol class="rungs" id="climb"></ol>
+            <div class="tally"><b id="fHashes">0</b><span>SHA-256<br>hashes</span></div>
+            <p class="match" id="match">Lands on the root. <span>About 4,000 compute units.</span></p>
+          </div>
+
+          <div class="sc sc-use" id="scUse">
+            <p class="u-l">Randomness, written to the request</p>
+            <code class="u-hex" id="fRnd"></code>
+            <div class="ways">
+              <div><b>Read it</b><span>Status byte 156 says fulfilled; the 32 bytes sit at 192.</span></div>
+              <div><b>Or get a callback</b><span>Your program receives <code>data ‖ requester ‖ request ‖ randomness</code>.</span></div>
+            </div>
+            <div class="coin" id="coin"><i id="coinFace"></i><span id="coinText"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <article class="step on">
+        <span class="at">Once, before any request</span>
+        <h3>The oracle commits</h3>
+        <p>It turns one private seed into 1,048,576 secrets, one per slot, hashes them into a Merkle tree and posts the 48-byte key: a salt and the root. After that it can't change a single secret.</p>
+      </article>
+      <article class="step">
+        <span class="at" id="atReq">Your request lands</span>
+        <h3>You ask</h3>
+        <p>Your program sends a request with the worst fee, penalty and timeout it accepts, and takes the key's next unused slot. The result will mix in the hash of the Solana slot the request lands in, which nobody knows until that slot is done.</p>
+      </article>
+      <article class="step">
+        <span class="at" id="atProve">From the next slot</span>
+        <h3>The oracle answers</h3>
+        <p>It posts that slot's 16-byte secret and the 20 sibling hashes along its path: a 656-byte proof that fits in one transaction.</p>
+      </article>
+      <article class="step">
+        <span class="at">In the same transaction</span>
+        <h3>Solana checks the climb</h3>
+        <p>The program hashes from the leaf to the root, 21 SHA-256 calls in about 4,000 compute units. It writes the randomness only if the climb lands exactly on the committed root.</p>
+      </article>
+      <article class="step">
+        <span class="at">Then</span>
+        <h3>Your program gets 32 bytes</h3>
+        <p>Read the request account, or name a callback when you ask and Cryptomania calls your program once with the randomness, signed by an address only it can sign for.</p>
+      </article>
+    </div>
+  </div>
+  <div class="wrap"><p class="after"><b>If the oracle goes quiet,</b> you cancel after the timeout. Your fee comes back, plus a penalty paid from the oracle's stake. What an oracle can and can't do is in the <a class="lnk" href="/docs#trust">trust model</a>.</p></div>
+
+  <section class="sec wrap cmp-sec" id="compare">
+    <div class="sec-text">
+      <h2>Built from SHA-256 alone</h2>
+      <p>MagicBlock VRF and ORAO VRF, both live on Solana mainnet, prove their rolls with elliptic-curve keys. A large quantum computer running Shor's algorithm could recover such a key from public data, and whoever holds it can work out rolls ahead of everyone and answer in the oracle's name. No such computer exists yet, but programs and their keys last for years.</p>
+      <p>Cryptomania's proof is a path of SHA-256 hashes. Against a hash, a quantum computer only speeds up guessing, and note 000013 proves the design secure in Lean against quantum attackers, assuming only that SHA-256 behaves like an ideal hash.</p>
+    </div>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <colgroup><col class="c1"><col><col class="c3"><col class="c4"><col class="c5"></colgroup>
+        <thead><tr><th scope="col">Randomness on Solana</th><th scope="col">What the proof rests on</th><th scope="col">Who answers</th><th scope="col">Fee per request</th><th scope="col">Proof stands up to a quantum computer</th></tr></thead>
+        <tbody>
+          <tr class="us"><th scope="row">Cryptomania<small>Devnet beta, not audited</small></th><td data-label="What the proof rests on">SHA-256 only: a 656-byte Merkle path, checked on chain in 21 hashes</td><td data-label="Who answers">Any oracle with stake behind it. One runs on devnet</td><td data-label="Fee per request" id="ourFee">0.0001&nbsp;SOL on devnet</td><td data-label="Proof stands up to a quantum computer"><span class="yes">Yes.</span> Proved in Lean for the reference design</td></tr>
+          <tr><th scope="row">MagicBlock VRF<small>Mainnet, audited</small></th><td data-label="What the proof rests on">An elliptic-curve VRF on Curve25519 (Ristretto), checked on chain</td><td data-label="Who answers">One oracle in its registry</td><td data-label="Fee per request">0.0005&nbsp;SOL on the base layer</td><td data-label="Proof stands up to a quantum computer">No. Elliptic curves fall to Shor's algorithm</td></tr>
+          <tr><th scope="row">ORAO VRF<small>Mainnet</small></th><td data-label="What the proof rests on">Ed25519 signatures from three fulfilment authorities, combined</td><td data-label="Who answers">Three authorities; two thirds plus one must sign</td><td data-label="Fee per request">0.0005&nbsp;SOL, or 0.0003&nbsp;SOL with a callback</td><td data-label="Proof stands up to a quantum computer">No. Ed25519 is an elliptic curve</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Checked on 23 December 2026 from each project's code, docs and mainnet accounts. Switchboard's randomness, an SGX enclave signing a future slot hash, shut down with the rest of Switchboard on 25 September 2026. "Post-quantum" covers the randomness proof only: every product here, ours included, still sends Solana transactions signed with Ed25519. The Lean proof covers Anthropic's reference crate; our on-chain verifier is a separate implementation, tested against that crate's outputs.</p>
+    </div>
+  </section>
+
+  <section class="sec wrap code-sec" id="integrate">
+    <div class="sec-text">
+      <h2>Ask for randomness in a few lines</h2>
+      <p>From a client, build the request, send it and wait for the 32 bytes. From a program, request by CPI and take the result in a callback, after checking it came from Cryptomania. The SDKs live in the repo; they aren't on npm or crates.io yet.</p>
+      <dl class="kv">
+        <div><dt>Program</dt><dd><code>CMAJ…fdtK</code><button class="cp" type="button" data-copy="" data-text="CMAJcfq5BG2175jLtnQ5uFgvGNw9g1ahGss2teqSfdtK" aria-label="Copy the program address"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></dd></div>
+        <div><dt>Oracle</dt><dd><code>3EXv…bkPp</code><button class="cp" type="button" data-copy="" data-text="3EXvrzFVLn3sxAYMYLZUvF3xWfCKGenc36YV4HaBbkPp" aria-label="Copy the oracle address"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></dd></div>
+        <div><dt>Network</dt><dd>Solana devnet</dd></div>
+      </dl>
+      <div class="cta"><a class="btn ghost" href="/docs#quick-start">Quick start</a></div>
+    </div>
+    <div class="code">
+      <div class="code-head">
+        <div class="tabs" role="tablist" aria-label="Language" data-tabs>
+          <button type="button" role="tab" id="tTs" aria-selected="true" aria-controls="pTs" data-code="codeTs">TypeScript</button>
+          <button type="button" role="tab" id="tRs" aria-selected="false" aria-controls="pRs" data-code="codeRs" tabindex="-1">Rust program</button>
+        </div>
+        <button class="cp" type="button" data-copy="codeTs" aria-label="Copy the code"><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+      </div>
+<pre id="pTs" role="tabpanel" aria-labelledby="tTs" tabindex="0"><code id="codeTs"><span class="k">import</span> { address, createSolanaRpc } <span class="k">from</span> <span class="s">"@solana/kit"</span>;
+<span class="c">// From the repo's ts/ folder: the SDK isn't on npm yet.</span>
+<span class="k">import</span> { prepareRequest, sendInstructions, waitForRandomness }
+  <span class="k">from</span> <span class="s">"./cryptomania/ts/src/sdk.ts"</span>;
+
+<span class="k">const</span> rpc = createSolanaRpc(<span class="s">"https://api.devnet.solana.com"</span>);
+<span class="k">const</span> oracle = address(<span class="s">"3EXvrzFVLn3sxAYMYLZUvF3xWfCKGenc36YV4HaBbkPp"</span>);
+<span class="k">const</span> seed = crypto.getRandomValues(<span class="k">new</span> Uint8Array(<span class="s">32</span>)); <span class="c">// new each time</span>
+
+<span class="c">// `wallet` is your TransactionSigner. The oracle's current terms become</span>
+<span class="c">// your limits, so a change of terms before the send fails the request.</span>
+<span class="k">const</span> { request, instruction } =
+  <span class="k">await</span> prepareRequest(rpc, { requester: wallet, oracle, seed });
+<span class="k">await</span> sendInstructions(rpc, wallet, [instruction]);
+<span class="k">const</span> randomness = <span class="k">await</span> waitForRandomness(rpc, request); <span class="c">// 32 bytes</span></code></pre>
+<pre id="pRs" role="tabpanel" aria-labelledby="tRs" tabindex="0" hidden><code id="codeRs"><span class="k">use</span> cryptomania_sdk::{check_callback, request_data, Bounds, Callback};
+
+<span class="c">// Ask: CPI a Request with your PDA as the requester and a callback.</span>
+<span class="k">let</span> bounds = Bounds { max_fee, min_penalty, max_timeout: <span class="s">400</span> };
+<span class="k">let</span> accounts = [(&amp;game, <span class="k">true</span>)];
+<span class="k">let</span> callback =
+    Callback { program: &amp;ID, data: &amp;[SETTLE], accounts: &amp;accounts };
+<span class="k">let mut</span> data = [<span class="s">0u8</span>; cryptomania_sdk::MAX_REQUEST_DATA];
+<span class="k">let</span> n = request_data(&amp;seed, &amp;bounds, Some(&amp;callback), &amp;<span class="k">mut</span> data)
+    .ok_or(ProgramError::InvalidArgument)?;
+<span class="c">// invoke_signed with data[..n]: requester, oracle, request, system.</span>
+
+<span class="c">// Get it: Cryptomania calls SETTLE, signed for your requester.</span>
+<span class="k">fn</span> settle(accounts: &amp;<span class="k">mut</span> [AccountView], data: &amp;[u8]) -&gt; ProgramResult {
+    <span class="k">let</span> [identity, game, ..] = accounts <span class="k">else</span> {
+        <span class="k">return</span> Err(ProgramError::NotEnoughAccountKeys);
+    };
+    <span class="k">let</span> roll = check_callback(
+        (identity.address(), identity.is_signer()), data, &amp;requester,
+    ).ok_or(ProgramError::MissingRequiredSignature)?;
+    <span class="c">// roll.request must be the request you stored for this game</span>
+    <span class="k">let</span> heads = roll.value[<span class="s">0</span>] &amp; <span class="s">1</span> == <span class="s">1</span>;
+    Ok(())
+}</code></pre>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="uses">
+    <h2>What to build with it</h2>
+    <p class="sub sec-sub">Anything where a player, a buyer or an entrant should be able to check the draw for themselves. The pictures below are drawn from the randomness of the <span id="usesFrom">roll above</span>.</p>
+    <div class="uses" id="usesGrid">
+      <article class="use">
+        <div class="vig v-coin" aria-hidden="true"><div class="coin2" id="vCoin"><i></i><b id="vCoinT"></b></div></div>
+        <h3>Games</h3>
+        <p>Coin flips, dice, loot and card shuffles. The example coin flip program runs on devnet: it settles by callback and refunds the player if the oracle never answers.</p>
+        <code class="rule">heads = randomness[0] &amp; 1</code>
+        <p class="proofline">On devnet: flip <a class="lnk" href="https://explorer.solana.com/tx/39yWiHEuDgScX1A5h8wQEQtaWtC3EC3EF7J6LVFFiuddds4Wj5m4WFfVc6Crgs9sG3V1RKcmvyqb5Qh7cys8pg5Z?cluster=devnet" target="_blank" rel="noopener">39yW…pg5Z</a> guessed tails and got heads. The callback <a class="lnk" href="https://explorer.solana.com/tx/4J8CV7TuQzxyFPWsdPVDsHypZg9jF3VvxKbPjThV4BaGp5QK6Fk9LkynCnCnERpuV2D1fzCQtC7Jtyzp9a8ihaXh?cluster=devnet" target="_blank" rel="noopener">4J8C…haXh</a> settled it 9 slots later.</p>
+      </article>
+      <article class="use">
+        <div class="vig v-tix" aria-hidden="true"><div class="tix" id="vTix"></div></div>
+        <h3>Mints and raffles</h3>
+        <p>Pick winners or traits after entries close. Publish the request address and anyone can re-run the draw from the chain.</p>
+        <code class="rule">winner = u64_le(randomness[0..8]) % entries</code>
+        <p class="proofline" id="tixLine"></p>
+      </article>
+      <article class="use">
+        <div class="vig v-balls" aria-hidden="true"><div class="balls" id="vBalls"></div></div>
+        <h3>Lotteries and draws</h3>
+        <p>Six numbers from 49 out of one roll: hash the 32 bytes with each draw's number and take the remainder from the numbers left. An oracle that skips a draw pays its penalty to the requester.</p>
+        <code class="rule">ball[i] = left.take(sha256(randomness ‖ i) % left.len())</code>
+        <p class="proofline" id="ballLine"></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec wrap os" id="open">
+    <div class="sec-text">
+      <h2>Open source, and anyone can check it</h2>
+      <p>The program, both SDKs, the oracle node and this site are MIT licensed. Every roll can be re-checked from its request address alone, without trusting the oracle or us.</p>
+      <p class="state-line">Devnet beta. Not audited yet. No token.</p>
+    </div>
+    <ul class="links">
+      <li><a href="https://github.com/frz14/cryptomania" target="_blank" rel="noopener"><b>Source code</b><span>Program, Rust and TypeScript SDKs, oracle node, CLI and this site</span><i aria-hidden="true">↗</i></a></li>
+      <li><a href="https://github.com/anthropics/crypto-notes/tree/main/notes/000013-pq-vrf" target="_blank" rel="noopener"><b>The design and its Lean proof</b><span>Note 000013 in anthropics/crypto-notes, MIT or CC0</span><i aria-hidden="true">↗</i></a></li>
+      <li><a href="https://github.com/frz14/cryptomania/blob/main/programs/REVIEW.md" target="_blank" rel="noopener"><b>Money review</b><span>Two reviews of the program, every finding fixed and tested</span><i aria-hidden="true">↗</i></a></li>
+      <li><a href="/verify"><b>Verify a roll</b><span>Re-run any proof in your browser</span><i aria-hidden="true">→</i></a></li>
+      <li><a href="/explorer"><b>Explorer</b><span>Every request to the devnet oracle, as it happens</span><i aria-hidden="true">→</i></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <a class="mark" href="/" aria-label="Cryptomania home">cryptoman<span class="i">ı</span>a</a>
+  <p>The VRF is the open Merkle-table design in <a class="lnk" href="https://github.com/anthropics/crypto-notes/tree/main/notes/000013-pq-vrf" target="_blank" rel="noopener">anthropics/crypto-notes, note 000013</a> (MIT or CC0). Cryptomania is an independent project, not made or endorsed by Anthropic. Devnet beta, not audited.</p>
+  <nav aria-label="Footer"><a href="/explorer">Explorer</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/frz14/cryptomania" target="_blank" rel="noopener">GitHub</a></nav>
+</div></footer>
+<script src="/site.js" defer></script>
+<script type="module" src="/play.js"></script>
+<script type="module" src="/film.js"></script>
+</body>
+</html>

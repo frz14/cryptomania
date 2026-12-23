@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify a roll · Cryptomania</title>
+<meta name="description" content="Paste a Cryptomania request address. Your browser reads it from Solana devnet, pulls the proof out of its Fulfill transaction and re-runs the SHA-256 hashes itself.">
+<link rel="canonical" href="https://cryptomania-preview.frzlabs.workers.dev/verify">
+<meta property="og:title" content="Verify a Cryptomania roll">
+<meta property="og:description" content="Re-run any roll's proof in your browser: 21 SHA-256 hashes from the leaf to the root.">
+<meta property="og:image" content="https://cryptomania-preview.frzlabs.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0b13">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..600&family=Mona+Sans:wdth,wght@75..125,300..800&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="mark" href="/" aria-label="Cryptomania home">cryptoman<span class="i">ı</span>a</a>
+  <nav class="nav" aria-label="Main"><a href="/explorer">Explorer</a><a href="/docs">Docs</a><a href="/verify" aria-current="page">Verify</a></nav>
+  <div class="more">
+    <button class="more-btn" type="button" aria-expanded="false" aria-controls="moreMenu" aria-label="More links"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+    <div class="menu" id="moreMenu" hidden>
+      <a class="sm-only" href="/explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Explorer</a>
+      <a class="sm-only" href="/docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Docs</a>
+      <a class="sm-only" href="/verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Verify a roll</a>
+      <hr class="sm-only">
+      <a href="https://github.com/frz14/cryptomania" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a>
+      <a href="/docs#trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Trust model</a>
+      <a href="/docs#oracle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><path d="M6 6h.01M6 18h.01"/></svg>Run an oracle</a>
+      <a href="/docs#api"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg>API</a>
+    </div>
+  </div>
+  <a class="btn sm" href="/#roll"><span class="l">Try a live roll</span><span class="s">Try a roll</span></a>
+</div></header>
+
+<main id="main" class="wrap">
+  <div class="phead">
+    <h1>Verify a roll</h1>
+    <p class="sub">Paste a request address. Your browser reads the request from Solana devnet, takes the proof out of its <code>Fulfill</code> transaction and re-runs the hashes itself.</p>
+  </div>
+  <form class="vform" id="form" novalidate>
+    <input id="addr" name="r" autocomplete="off" spellcheck="false" placeholder="Request address" aria-label="Request address" aria-describedby="msg">
+    <button class="btn" id="go" type="submit">Check the roll</button>
+  </form>
+  <p class="vmsg" id="msg" role="status"></p>
+  <p class="alt">No request to hand? <button type="button" id="sample">Check a sample proof from the reference crate's tests</button></p>
+
+  <section class="recent" id="recent" hidden aria-labelledby="recentTitle">
+    <h2 id="recentTitle">Recent rolls on devnet</h2>
+    <ol id="recentList"></ol>
+  </section>
+
+  <section class="result panel" id="result" hidden aria-live="polite">
+    <div class="verdict" id="verdict"><span class="vsq" aria-hidden="true"></span><h2 id="vTitle"></h2></div>
+    <p id="vText"></p>
+    <dl class="facts" id="facts"></dl>
+    <p class="ladder-h" id="ladderH"></p>
+    <div class="ladder-key" aria-hidden="true"><span>Level</span><span>From the proof</span><span>Hash at this level</span></div>
+    <ol class="ladder" id="ladder"></ol>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <a class="mark" href="/" aria-label="Cryptomania home">cryptoman<span class="i">ı</span>a</a>
+  <p>The VRF is the open Merkle-table design in <a class="lnk" href="https://github.com/anthropics/crypto-notes/tree/main/notes/000013-pq-vrf" target="_blank" rel="noopener">anthropics/crypto-notes, note 000013</a> (MIT or CC0). Cryptomania is an independent project, not made or endorsed by Anthropic. Devnet beta, not audited.</p>
+  <nav aria-label="Footer"><a href="/explorer">Explorer</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/frz14/cryptomania" target="_blank" rel="noopener">GitHub</a></nav>
+</div></footer>
+<script src="/site.js" defer></script>
+<script type="module" src="/verify.js"></script>
+</body>
+</html>

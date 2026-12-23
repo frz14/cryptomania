@@ -1,0 +1,15 @@
+[package]
+name = "cryptomania-sdk"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Helpers for Solana programs that consume Cryptomania randomness: build a request, check a callback."
+publish = false
+
+[dependencies]
+solana-address = { version = "2.6.0", default-features = false, features = ["decode", "sha2"] }
+
+[workspace]
+
+[dev-dependencies]
+solana-address = { version = "2.6.0", features = ["decode", "curve25519"] }

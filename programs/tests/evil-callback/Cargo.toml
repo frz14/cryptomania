@@ -1,0 +1,23 @@
+[package]
+name = "evil-callback"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Review-only attacker program: a Cryptomania callback that forwards the identity signer to coinflip with forged randomness. Never deploy."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pinocchio = { version = "0.11.1", features = ["cpi"] }
+solana-address = { version = "2.6.0", default-features = false, features = ["decode"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[workspace]

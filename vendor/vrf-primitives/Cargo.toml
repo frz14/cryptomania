@@ -1,0 +1,23 @@
+[package]
+name = "vrf-primitives"
+version = "0.1.0"
+description = "Portable SHAKE, AES, binary-field products and Ascon for the crates of this note"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(lean)"] }
+
+# Index loops and remainders are the forms that the translation to Lean reads.
+[lints.clippy]
+manual_is_multiple_of = "allow"
+manual_memcpy = "allow"
+needless_range_loop = "allow"
+
+[profile.release]
+codegen-units = 1
+
+[workspace]

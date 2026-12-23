@@ -1,0 +1,26 @@
+[package]
+name = "coinflip"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Example consumer of Cryptomania randomness: a coin flip settled by callback."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+cryptomania-sdk = { path = "../sdk" }
+pinocchio = "0.11.1"
+pinocchio-system = "0.6.1"
+solana-address = { version = "2.6.0", default-features = false, features = ["decode"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[workspace]

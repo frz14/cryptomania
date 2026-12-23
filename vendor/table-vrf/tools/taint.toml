@@ -1,0 +1,35 @@
+# The planted build makes masks without the barrier.
+marks = [["lottery/fraction.rs", "pub fn new(condition: bool) -> Self {", "#[cfg(planted)] return Self((condition as u64).wrapping_neg());"]]
+# The lottery's schedule, its choice of a beacon, and the result of the test for a win.
+allow = [
+    "branch: \\S+ owner.rs:(63|68|135) ",
+    "branch: advance schedule.rs:(51|60) in \\S+ owner.rs:68 ",
+    "branch: end_before draw.rs:45 in \\S+ owner.rs:63 ",
+    "branch: get draw.rs:37 in \\S+ owner.rs:65 ",
+    "value: (\\S+ library/\\S+ in )*read_word node.rs:80 in \\S+ node.rs:88 in \\S+ node.rs:35 in get draw.rs:41 ",
+]
+expect.leak_values = ["after_one_hash", "after_sixteen_hashes"]
+expect.leak_lanes = ["after_lanes"]
+expect.leak_barrier = ["fraction.rs:96 "]
+
+[[run]]
+tool = "valgrind"
+build = "default"
+only = "table|chain|lottery|lanes|leak_values|leak_lanes"
+
+[[run]]
+tool = "valgrind"
+build = "planted"
+flags = "--cfg planted"
+only = "leak_barrier"
+
+[[run]]
+tool = "valgrind"
+build = "portable"
+features = "portable"
+only = "table|chain|lottery|lanes|leak_values|leak_lanes"
+
+[[run]]
+tool = "steptaint"
+build = "default"
+only = "lanes|leak_lanes"

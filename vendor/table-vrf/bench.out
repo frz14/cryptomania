@@ -1,0 +1,489 @@
+machine: Intel(R) Xeon(R) Processor @ 2.80GHz, family 6 model 85 stepping 7, virtual
+features: aes pclmulqdq bmi2 avx2 fma avx512f avx512bw avx512dq avx512vl avx512_vnni
+compilers: rustc 1.99.1 (58cf8f9c3 2026-10-13); gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; Ubuntu clang version 18.1.3 (1ubuntu1)
+programs, run from this folder:
+  Rust: cargo bench --bench timing
+  C: ../c/build/vrf bench
+load: other guests shared the host, which took 1.5% to 16.8% of the core in these runs
+
+Milliseconds, over 5 runs of the programs in turn on one pinned core. Each run gives one figure for an operation, as printed below.
+The README quotes the least of these figures.
+
+                                                                                                 least    median  greatest
+Rust (peak memory 37 MB)
+  Merkle table: key generation                                                                   158.7     167.1     204.4
+  Merkle table: prove, cached                                                                   0.1373    0.1539    0.1563
+  Merkle table: verify                                                                         0.01625   0.01908   0.02027
+  chain tree: key generation                                                                     31.78     37.83     50.89
+  chain tree: prove, cached                                                                    0.00133    0.0015   0.00161
+  chain tree: prove, entering a new chain                                                       0.3291      0.43    0.4975
+  chain tree: verify, random slot                                                               0.1661    0.2228    0.2263
+  chain tree: verify, slowest slot                                                              0.3283    0.3874    0.4672
+  lottery, one beacon: key generation                                                           0.4021    0.5549    0.6645
+  lottery, one beacon: find and prove a win, cached (mean of a life)                           0.00219   0.00252   0.00279
+  lottery, one beacon: verify, random win                                                       0.2481    0.3546    0.3722
+  lottery, one beacon: verify, slowest possible                                                   0.74      1.12     1.152
+  lottery, a beacon in each slot, one chain: key generation                                      0.822     1.233     1.371
+  lottery, a beacon in each slot, one chain: find and prove a win, cached (mean of a life)      0.4777    0.5299     0.636
+  lottery, a beacon in each slot, one chain: verify, random win                                 0.9792     1.154     1.254
+  lottery, a beacon in each slot, one chain: verify, slowest possible                            2.094     2.323     2.445
+  lottery, a beacon in each slot, eight chains: key generation                                  0.2387    0.2499    0.2639
+  lottery, a beacon in each slot, eight chains: find and prove a win, cached (mean of a life)    0.4864    0.5046     0.624
+  lottery, a beacon in each slot, eight chains: verify, random win                              0.2757    0.3072    0.3515
+  lottery, a beacon in each slot, eight chains: verify, slowest possible                        0.5284    0.6537    0.6857
+C (peak memory 36 MB)
+  Merkle table: key generation                                                                     128       131       154
+  Merkle table: prove, cold                                                                        115       140       146
+  Merkle table: evaluate                                                                      0.000671  0.000939   0.00131
+  Merkle table: prove, cached                                                                    0.118     0.124     0.141
+  Merkle table: verify                                                                          0.0115    0.0183    0.0198
+  chain tree: key generation                                                                      24.2      27.2      31.9
+  chain tree: prove, cold                                                                         21.9      25.8      28.8
+  chain tree: evaluate                                                                        0.000456   0.00058  0.000654
+  chain tree: prove, cached                                                                   0.000509  0.000644  0.000983
+  chain tree: prove, entering a new chain                                                        0.225     0.278     0.363
+  chain tree: prove, interleaved, slowest slot                                                   0.234     0.273     0.352
+  chain tree: verify, random slot                                                                0.134     0.138     0.169
+  chain tree: verify, slowest slot                                                               0.229     0.327     0.346
+  lottery, one beacon: key generation                                                            0.344     0.458     0.523
+  lottery, one beacon: prove, cold, last win                                                      2.36      3.02      3.33
+  lottery, one beacon: find and prove a win, cached (mean of a life)                           0.00185   0.00251   0.00351
+  lottery, one beacon: verify, random win                                                        0.233      0.26     0.293
+  lottery, one beacon: verify, last win                                                          0.453     0.593     0.617
+  lottery, one beacon: reject a random ticket for the last slot                                  0.331     0.472     0.496
+  lottery, one beacon: verify, slowest possible                                                  0.616     0.862     0.888
+  lottery, 64 beacons: key generation                                                            0.312     0.468     0.528
+  lottery, 64 beacons: prove, cold, last win                                                         2      2.94      3.26
+  lottery, 64 beacons: find and prove a win, cached (mean of a life)                           0.00157   0.00201   0.00279
+  lottery, 64 beacons: verify, random win                                                        0.233     0.287      0.33
+  lottery, 64 beacons: verify, last win                                                          0.452     0.597     0.656
+  lottery, 64 beacons: reject a random ticket for the last slot                                  0.326     0.465     0.496
+  lottery, 64 beacons: verify, slowest possible                                                  0.645     0.861     0.901
+  lottery, a beacon in each slot, one chain: key generation                                      0.637     0.969      1.01
+  lottery, a beacon in each slot, one chain: prove, cold, last win                                2.42      3.36      3.62
+  lottery, a beacon in each slot, one chain: find and prove a win, cached (mean of a life)        0.38     0.517     0.598
+  lottery, a beacon in each slot, one chain: evaluate one slot (mean of a life)               0.000405  0.000574  0.000595
+  lottery, a beacon in each slot, one chain: prove, cached, in the winning slot               0.000992   0.00138   0.00165
+  lottery, a beacon in each slot, one chain: verify, random win                                  0.618     0.784     0.897
+  lottery, a beacon in each slot, one chain: verify, last win                                     1.32      1.41      1.47
+  lottery, a beacon in each slot, one chain: reject a random ticket for the last slot            0.817     0.977      1.16
+  lottery, a beacon in each slot, one chain: verify, slowest possible                             1.08      1.38      1.69
+  lottery, a beacon in each slot, eight chains: key generation                                   0.303     0.426      0.47
+  lottery, a beacon in each slot, eight chains: prove, cold, last win                             1.46      1.63      2.84
+  lottery, a beacon in each slot, eight chains: find and prove a win, cached (mean of a life)     0.365     0.511     0.663
+  lottery, a beacon in each slot, eight chains: evaluate one slot (mean of a life)            0.000376   0.00052  0.000656
+  lottery, a beacon in each slot, eight chains: prove, cached, in the winning slot            0.000985   0.00144   0.00169
+  lottery, a beacon in each slot, eight chains: verify, random win                               0.151      0.19     0.218
+  lottery, a beacon in each slot, eight chains: verify, last win                                 0.215     0.324     0.338
+  lottery, a beacon in each slot, eight chains: reject a random ticket for the last slot         0.137     0.198     0.213
+  lottery, a beacon in each slot, eight chains: verify, slowest possible                         0.284     0.389      0.41
+
+== run 1, Rust (the host took 9.1% of the core)
+Median ms (10th to 90th percentile), on 32-byte messages.
+Merkle table:
+  key generation                                 158.71873  (140.76673 to 176.90753)
+  prove, cached                                    0.13732  (0.10612 to 0.19495)
+  verify                                           0.02027  (0.01750 to 0.02063)
+chain tree:
+  key generation                                  31.78384  (28.37601 to 37.67030)
+  prove, cached                                    0.00150  (0.00126 to 0.00181)
+  prove, entering a new chain                      0.32908  (0.25206 to 0.49709)
+  verify, random slot                              0.16605  (0.03839 to 0.32770)
+  verify, slowest slot                             0.32832  (0.25190 to 0.49365)
+lottery, one beacon:
+  key generation                                   0.40214  (0.36897 to 0.60539)
+  find and prove a win, cached (mean of a life)    0.00279  (0.00267 to 0.00295)
+  verify, random win                               0.24808  (0.05556 to 0.48176)
+  verify, slowest possible                         0.73997  (0.67696 to 1.10046)
+lottery, a beacon in each slot, one chain:
+  key generation                                   0.82201  (0.77401 to 1.09003)
+  find and prove a win, cached (mean of a life)    0.48244  (0.38709 to 0.62871)
+  verify, random win                               1.25449  (0.44744 to 2.32770)
+  verify, slowest possible                         2.42665  (2.01238 to 3.67177)
+lottery, a beacon in each slot, eight chains:
+  key generation                                   0.26386  (0.22716 to 0.53202)
+  find and prove a win, cached (mean of a life)    0.62399  (0.55513 to 0.70642)
+  verify, random win                               0.29946  (0.12113 to 0.53171)
+  verify, slowest possible                         0.68567  (0.46417 to 0.88184)
+
+== run 1, C (the host took 2.2% of the core)
+Median ms (10th to 90th percentile, samples), on 32-byte messages. A cold prover starts from its seed.
+Merkle table: proof 656 B, public key 48 B, state 65568 B
+  key generation                                       131  (125 to 138, n = 21)
+  prove, cold                                          140  (131 to 151, n = 21)
+  evaluate                                         0.00112  (0.000881 to 0.00158, n = 2001)
+  prove, cached                                      0.133  (0.11 to 0.187, n = 5001)
+  verify                                            0.0185  (0.0115 to 0.0249, n = 2001)
+chain tree: proof 352 B, public key 32 B, state 98340 B
+  key generation                                      27.2  (24.8 to 31.1, n = 51)
+  prove, cold                                         26.8  (23.9 to 29.6, n = 51)
+  evaluate                                        0.000598  (0.000454 to 0.000888, n = 2001)
+  prove, cached                                   0.000644  (0.000508 to 0.000968, n = 2001)
+  prove, entering a new chain                        0.283  (0.205 to 0.396, n = 2001)
+  prove, interleaved, slowest slot                   0.294  (0.205 to 0.392, n = 2001)
+  verify, random slot                                0.148  (0.0336 to 0.296, n = 2001)
+  verify, slowest slot                               0.325  (0.211 to 0.422, n = 2001)
+lottery, one beacon: ticket 32 B, public key 32 B, cached chain 47936 B
+  key generation                                     0.344  (0.298 to 0.501, n = 1001)
+  prove, cold, last win                               3.02  (2.16 to 3.71, n = 501)
+  find and prove a win, cached (mean of a life)    0.00251  (0.0018 to 0.00271, n = 11)
+  verify, random win                                 0.254  (0.0494 to 0.522, n = 2001)
+  verify, last win                                   0.521  (0.399 to 0.711, n = 1001)
+  reject a random ticket for the last slot           0.337  (0.297 to 0.529, n = 1001)
+  verify, slowest possible                           0.691  (0.574 to 1.01, n = 2001)
+lottery, 64 beacons: ticket 32 B, public key 32 B, cached chain 47936 B
+  key generation                                     0.367  (0.298 to 0.551, n = 1001)
+  prove, cold, last win                               2.53  (1.99 to 3.19, n = 501)
+  find and prove a win, cached (mean of a life)    0.00201  (0.00176 to 0.00243, n = 11)
+  verify, random win                                  0.28  (0.0592 to 0.538, n = 2001)
+  verify, last win                                   0.498  (0.422 to 0.698, n = 1001)
+  reject a random ticket for the last slot           0.445  (0.314 to 0.58, n = 1001)
+  verify, slowest possible                           0.748  (0.605 to 1.05, n = 2001)
+lottery, a beacon in each slot, one chain: ticket 32 B, public key 32 B, cached chain 98304 B
+  key generation                                     0.997  (0.665 to 1.23, n = 1001)
+  prove, cold, last win                               2.43  (2.1 to 3.74, n = 501)
+  find and prove a win, cached (mean of a life)      0.408  (0.387 to 0.439, n = 11)
+  evaluate one slot (mean of a life)              0.000444  (0.000416 to 0.000479, n = 11)
+  prove, cached, in the winning slot               0.00131  (0.00097 to 0.00187, n = 2001)
+  verify, random win                                 0.647  (0.218 to 1.19, n = 2001)
+  verify, last win                                    1.32  (0.971 to 1.64, n = 1001)
+  reject a random ticket for the last slot            0.86  (0.626 to 1.25, n = 1001)
+  verify, slowest possible                            1.08  (1.01 to 1.48, n = 2001)
+lottery, a beacon in each slot, eight chains: ticket 128 B, public key 32 B, cached chain 16384 B
+  key generation                                     0.303  (0.277 to 0.412, n = 1001)
+  prove, cold, last win                               1.46  (1.39 to 2.04, n = 501)
+  find and prove a win, cached (mean of a life)      0.511  (0.398 to 0.544, n = 11)
+  evaluate one slot (mean of a life)              0.000386  (0.000349 to 0.000465, n = 11)
+  prove, cached, in the winning slot               0.00121  (0.000984 to 0.00185, n = 2001)
+  verify, random win                                 0.151  (0.0731 to 0.259, n = 2001)
+  verify, last win                                   0.252  (0.206 to 0.365, n = 1001)
+  reject a random ticket for the last slot           0.173  (0.12 to 0.231, n = 1001)
+  verify, slowest possible                           0.284  (0.241 to 0.41, n = 2001)
+
+== run 2, Rust (the host took 16.8% of the core)
+Median ms (10th to 90th percentile), on 32-byte messages.
+Merkle table:
+  key generation                                 204.40577  (174.60490 to 251.81899)
+  prove, cached                                    0.15601  (0.10984 to 0.21516)
+  verify                                           0.01945  (0.01360 to 0.02168)
+chain tree:
+  key generation                                  50.89203  (42.93670 to 62.14042)
+  prove, cached                                    0.00133  (0.00108 to 0.00163)
+  prove, entering a new chain                      0.49753  (0.38806 to 1.20844)
+  verify, random slot                              0.22635  (0.04965 to 0.53929)
+  verify, slowest slot                             0.46716  (0.35534 to 1.02935)
+lottery, one beacon:
+  key generation                                   0.66446  (0.52345 to 1.08428)
+  find and prove a win, cached (mean of a life)    0.00252  (0.00242 to 0.00285)
+  verify, random win                               0.37220  (0.07741 to 0.79769)
+  verify, slowest possible                         1.12021  (0.83122 to 1.53216)
+lottery, a beacon in each slot, one chain:
+  key generation                                   1.34628  (1.08261 to 1.79556)
+  find and prove a win, cached (mean of a life)    0.63602  (0.58019 to 0.75662)
+  verify, random win                               1.22998  (0.40761 to 2.08330)
+  verify, slowest possible                         2.44507  (1.96405 to 3.45648)
+lottery, a beacon in each slot, eight chains:
+  key generation                                   0.26187  (0.20256 to 0.35545)
+  find and prove a win, cached (mean of a life)    0.48951  (0.43555 to 0.55323)
+  verify, random win                               0.27569  (0.11107 to 0.49356)
+  verify, slowest possible                         0.52845  (0.40702 to 0.77898)
+
+== run 2, C (the host took 10.2% of the core)
+Median ms (10th to 90th percentile, samples), on 32-byte messages. A cold prover starts from its seed.
+Merkle table: proof 656 B, public key 48 B, state 65568 B
+  key generation                                       128  (113 to 138, n = 21)
+  prove, cold                                          115  (106 to 140, n = 21)
+  evaluate                                        0.000671  (0.000669 to 0.00118, n = 2001)
+  prove, cached                                      0.118  (0.0922 to 0.164, n = 5001)
+  verify                                            0.0115  (0.011 to 0.0193, n = 2001)
+chain tree: proof 352 B, public key 32 B, state 98340 B
+  key generation                                      24.9  (21.7 to 32.3, n = 51)
+  prove, cold                                         21.9  (21.2 to 27.4, n = 51)
+  evaluate                                        0.000461  (0.000454 to 0.000859, n = 2001)
+  prove, cached                                    0.00054  (0.000508 to 0.00101, n = 2001)
+  prove, entering a new chain                        0.259  (0.203 to 0.426, n = 2001)
+  prove, interleaved, slowest slot                   0.234  (0.203 to 0.369, n = 2001)
+  verify, random slot                                0.134  (0.0292 to 0.275, n = 2001)
+  verify, slowest slot                               0.337  (0.21 to 0.461, n = 2001)
+lottery, one beacon: ticket 32 B, public key 32 B, cached chain 47936 B
+  key generation                                     0.458  (0.323 to 0.67, n = 1001)
+  prove, cold, last win                               2.93  (2.18 to 3.88, n = 501)
+  find and prove a win, cached (mean of a life)    0.00259  (0.00208 to 0.0033, n = 11)
+  verify, random win                                 0.272  (0.0542 to 0.575, n = 2001)
+  verify, last win                                   0.593  (0.429 to 0.824, n = 1001)
+  reject a random ticket for the last slot           0.472  (0.303 to 0.637, n = 1001)
+  verify, slowest possible                           0.862  (0.618 to 1.09, n = 2001)
+lottery, 64 beacons: ticket 32 B, public key 32 B, cached chain 47936 B
+  key generation                                      0.47  (0.317 to 0.635, n = 1001)
+  prove, cold, last win                               2.96  (2.07 to 3.72, n = 501)
+  find and prove a win, cached (mean of a life)    0.00271  (0.00243 to 0.00332, n = 11)
+  verify, random win                                 0.287  (0.0611 to 0.562, n = 2001)
+  verify, last win                                   0.597  (0.427 to 0.819, n = 1001)
+  reject a random ticket for the last slot           0.472  (0.328 to 0.684, n = 1001)
+  verify, slowest possible                           0.901  (0.669 to 1.16, n = 2001)
+lottery, a beacon in each slot, one chain: ticket 32 B, public key 32 B, cached chain 98304 B
+  key generation                                      1.01  (0.823 to 1.29, n = 1001)
+  prove, cold, last win                               3.38  (2.25 to 4.26, n = 501)
+  find and prove a win, cached (mean of a life)      0.551  (0.516 to 0.666, n = 11)
+  evaluate one slot (mean of a life)              0.000595  (0.000557 to 0.000637, n = 11)
+  prove, cached, in the winning slot               0.00147  (0.00117 to 0.00229, n = 2001)
+  verify, random win                                 0.784  (0.258 to 1.44, n = 2001)
+  verify, last win                                    1.47  (1.19 to 1.92, n = 1001)
+  reject a random ticket for the last slot            1.16  (0.91 to 1.77, n = 1001)
+  verify, slowest possible                            1.69  (1.37 to 2.5, n = 2001)
+lottery, a beacon in each slot, eight chains: ticket 128 B, public key 32 B, cached chain 16384 B
+  key generation                                      0.47  (0.364 to 0.985, n = 1001)
+  prove, cold, last win                               2.84  (2.27 to 5.81, n = 501)
+  find and prove a win, cached (mean of a life)      0.663  (0.64 to 0.746, n = 11)
+  evaluate one slot (mean of a life)              0.000656  (0.000584 to 0.000697, n = 11)
+  prove, cached, in the winning slot               0.00169  (0.00133 to 0.00245, n = 2001)
+  verify, random win                                   0.2  (0.0884 to 0.35, n = 2001)
+  verify, last win                                   0.338  (0.232 to 0.454, n = 1001)
+  reject a random ticket for the last slot           0.198  (0.156 to 0.322, n = 1001)
+  verify, slowest possible                           0.388  (0.306 to 0.543, n = 2001)
+
+== run 3, Rust (the host took 3.1% of the core)
+Median ms (10th to 90th percentile), on 32-byte messages.
+Merkle table:
+  key generation                                 161.55596  (149.08611 to 176.46031)
+  prove, cached                                    0.15628  (0.12519 to 0.23292)
+  verify                                           0.01625  (0.01117 to 0.02118)
+chain tree:
+  key generation                                  34.35141  (31.92552 to 38.35303)
+  prove, cached                                    0.00148  (0.00083 to 0.00184)
+  prove, entering a new chain                      0.39999  (0.26166 to 0.51847)
+  verify, random slot                              0.20571  (0.04783 to 0.39825)
+  verify, slowest slot                             0.38736  (0.28856 to 0.51074)
+lottery, one beacon:
+  key generation                                   0.55486  (0.37992 to 0.76882)
+  find and prove a win, cached (mean of a life)    0.00270  (0.00205 to 0.00367)
+  verify, random win                               0.36841  (0.05631 to 0.66719)
+  verify, slowest possible                         1.08781  (0.76149 to 1.31706)
+lottery, a beacon in each slot, one chain:
+  key generation                                   1.23343  (0.94070 to 1.63711)
+  find and prove a win, cached (mean of a life)    0.52991  (0.49431 to 0.55354)
+  verify, random win                               1.06353  (0.40227 to 1.82386)
+  verify, slowest possible                         2.12127  (1.78446 to 2.64580)
+lottery, a beacon in each slot, eight chains:
+  key generation                                   0.23873  (0.20634 to 0.30108)
+  find and prove a win, cached (mean of a life)    0.50459  (0.47172 to 0.62772)
+  verify, random win                               0.30717  (0.12469 to 0.47580)
+  verify, slowest possible                         0.63127  (0.51811 to 0.72565)
+
+== run 3, C (the host took 1.5% of the core)
+Median ms (10th to 90th percentile, samples), on 32-byte messages. A cold prover starts from its seed.
+Merkle table: proof 656 B, public key 48 B, state 65568 B
+  key generation                                       143  (133 to 151, n = 21)
+  prove, cold                                          143  (134 to 151, n = 21)
+  evaluate                                        0.000866  (0.000673 to 0.00149, n = 2001)
+  prove, cached                                      0.123  (0.0928 to 0.172, n = 5001)
+  verify                                            0.0179  (0.0113 to 0.0242, n = 2001)
+chain tree: proof 352 B, public key 32 B, state 98340 B
+  key generation                                      24.2  (21.5 to 27.4, n = 51)
+  prove, cold                                         25.7  (23.5 to 30.2, n = 51)
+  evaluate                                         0.00058  (0.000455 to 0.000993, n = 2001)
+  prove, cached                                   0.000983  (0.000508 to 0.0013, n = 2001)
+  prove, entering a new chain                        0.225  (0.202 to 0.427, n = 2001)
+  prove, interleaved, slowest slot                   0.273  (0.203 to 0.415, n = 2001)
+  verify, random slot                                0.135  (0.0287 to 0.274, n = 2001)
+  verify, slowest slot                               0.229  (0.207 to 0.355, n = 2001)
+lottery, one beacon: ticket 32 B, public key 32 B, cached chain 47936 B
+  key generation                                     0.429  (0.298 to 0.618, n = 1001)
+  prove, cold, last win                               2.36  (2.12 to 3.61, n = 501)
+  find and prove a win, cached (mean of a life)    0.00185  (0.00173 to 0.00217, n = 11)
+  verify, random win                                 0.233  (0.0456 to 0.441, n = 2001)
+  verify, last win                                   0.453  (0.398 to 0.689, n = 1001)
+  reject a random ticket for the last slot           0.331  (0.297 to 0.553, n = 1001)
+  verify, slowest possible                           0.616  (0.571 to 0.848, n = 2001)
+lottery, 64 beacons: ticket 32 B, public key 32 B, cached chain 47936 B
+  key generation                                     0.312  (0.296 to 0.401, n = 1001)
+  prove, cold, last win                                  2  (1.9 to 3.04, n = 501)
+  find and prove a win, cached (mean of a life)    0.00157  (0.00155 to 0.00169, n = 11)
+  verify, random win                                 0.233  (0.0498 to 0.41, n = 2001)
+  verify, last win                                   0.452  (0.415 to 0.638, n = 1001)
+  reject a random ticket for the last slot           0.326  (0.297 to 0.508, n = 1001)
+  verify, slowest possible                           0.645  (0.584 to 1.04, n = 2001)
+lottery, a beacon in each slot, one chain: ticket 32 B, public key 32 B, cached chain 98304 B
+  key generation                                     0.637  (0.61 to 0.73, n = 1001)
+  prove, cold, last win                               2.42  (2.07 to 3.91, n = 501)
+  find and prove a win, cached (mean of a life)       0.38  (0.353 to 0.443, n = 11)
+  evaluate one slot (mean of a life)              0.000405  (0.000353 to 0.000451, n = 11)
+  prove, cached, in the winning slot              0.000992  (0.000969 to 0.00159, n = 2001)
+  verify, random win                                 0.618  (0.214 to 1.15, n = 2001)
+  verify, last win                                    1.34  (0.98 to 1.79, n = 1001)
+  reject a random ticket for the last slot           0.817  (0.623 to 1.3, n = 1001)
+  verify, slowest possible                            1.23  (1.02 to 1.75, n = 2001)
+lottery, a beacon in each slot, eight chains: ticket 128 B, public key 32 B, cached chain 16384 B
+  key generation                                     0.426  (0.284 to 0.528, n = 1001)
+  prove, cold, last win                               1.63  (1.42 to 2.57, n = 501)
+  find and prove a win, cached (mean of a life)      0.365  (0.343 to 0.404, n = 11)
+  evaluate one slot (mean of a life)              0.000376  (0.00033 to 0.000401, n = 11)
+  prove, cached, in the winning slot              0.000985  (0.000984 to 0.00154, n = 2001)
+  verify, random win                                 0.158  (0.0748 to 0.287, n = 2001)
+  verify, last win                                   0.215  (0.204 to 0.338, n = 1001)
+  reject a random ticket for the last slot           0.137  (0.12 to 0.219, n = 1001)
+  verify, slowest possible                           0.389  (0.243 to 0.467, n = 2001)
+
+== run 4, Rust (the host took 4.2% of the core)
+Median ms (10th to 90th percentile), on 32-byte messages.
+Merkle table:
+  key generation                                 167.12779  (153.06892 to 173.40886)
+  prove, cached                                    0.15388  (0.11275 to 0.21510)
+  verify                                           0.01908  (0.01445 to 0.02113)
+chain tree:
+  key generation                                  37.94910  (33.15188 to 44.36581)
+  prove, cached                                    0.00161  (0.00109 to 0.00170)
+  prove, entering a new chain                      0.43004  (0.34319 to 0.65222)
+  verify, random slot                              0.22376  (0.04847 to 0.43160)
+  verify, slowest slot                             0.37289  (0.25973 to 0.52629)
+lottery, one beacon:
+  key generation                                   0.51493  (0.37309 to 0.78596)
+  find and prove a win, cached (mean of a life)    0.00239  (0.00194 to 0.00272)
+  verify, random win                               0.32812  (0.06414 to 0.70166)
+  verify, slowest possible                         1.12300  (0.79757 to 1.40004)
+lottery, a beacon in each slot, one chain:
+  key generation                                   1.07511  (0.79079 to 1.46483)
+  find and prove a win, cached (mean of a life)    0.47772  (0.41722 to 0.49601)
+  verify, random win                               0.97916  (0.37445 to 1.77595)
+  verify, slowest possible                         2.09429  (1.49522 to 2.56023)
+lottery, a beacon in each slot, eight chains:
+  key generation                                   0.24089  (0.19907 to 0.31288)
+  find and prove a win, cached (mean of a life)    0.48640  (0.46664 to 0.57279)
+  verify, random win                               0.31295  (0.12543 to 0.55181)
+  verify, slowest possible                         0.67411  (0.52293 to 0.85658)
+
+== run 4, C (the host took 5.8% of the core)
+Median ms (10th to 90th percentile, samples), on 32-byte messages. A cold prover starts from its seed.
+Merkle table: proof 656 B, public key 48 B, state 65568 B
+  key generation                                       130  (115 to 141, n = 21)
+  prove, cold                                          133  (120 to 145, n = 21)
+  evaluate                                        0.000939  (0.000669 to 0.00149, n = 2001)
+  prove, cached                                      0.124  (0.0931 to 0.196, n = 5001)
+  verify                                            0.0183  (0.0114 to 0.0258, n = 2001)
+chain tree: proof 352 B, public key 32 B, state 98340 B
+  key generation                                      31.9  (27.1 to 47.4, n = 51)
+  prove, cold                                         25.8  (23.4 to 29.4, n = 51)
+  evaluate                                        0.000456  (0.000454 to 0.00071, n = 2001)
+  prove, cached                                   0.000509  (0.000508 to 0.00079, n = 2001)
+  prove, entering a new chain                        0.278  (0.203 to 0.416, n = 2001)
+  prove, interleaved, slowest slot                   0.258  (0.203 to 0.407, n = 2001)
+  verify, random slot                                0.138  (0.0292 to 0.285, n = 2001)
+  verify, slowest slot                               0.327  (0.224 to 0.488, n = 2001)
+lottery, one beacon: ticket 32 B, public key 32 B, cached chain 47936 B
+  key generation                                     0.523  (0.4 to 0.728, n = 1001)
+  prove, cold, last win                               3.22  (2.43 to 4.03, n = 501)
+  find and prove a win, cached (mean of a life)    0.00196  (0.00183 to 0.00225, n = 11)
+  verify, random win                                  0.26  (0.0502 to 0.517, n = 2001)
+  verify, last win                                   0.594  (0.428 to 0.764, n = 1001)
+  reject a random ticket for the last slot           0.479  (0.353 to 0.659, n = 1001)
+  verify, slowest possible                           0.888  (0.645 to 1.22, n = 2001)
+lottery, 64 beacons: ticket 32 B, public key 32 B, cached chain 47936 B
+  key generation                                     0.528  (0.401 to 0.852, n = 1001)
+  prove, cold, last win                               3.26  (2.5 to 4.27, n = 501)
+  find and prove a win, cached (mean of a life)    0.00173  (0.00159 to 0.00187, n = 11)
+  verify, random win                                 0.323  (0.0657 to 0.603, n = 2001)
+  verify, last win                                   0.656  (0.502 to 0.913, n = 1001)
+  reject a random ticket for the last slot           0.465  (0.324 to 0.657, n = 1001)
+  verify, slowest possible                           0.861  (0.638 to 1.24, n = 2001)
+lottery, a beacon in each slot, one chain: ticket 32 B, public key 32 B, cached chain 98304 B
+  key generation                                       0.8  (0.636 to 1.17, n = 1001)
+  prove, cold, last win                               3.62  (2.32 to 4.78, n = 501)
+  find and prove a win, cached (mean of a life)      0.598  (0.52 to 0.641, n = 11)
+  evaluate one slot (mean of a life)              0.000574  (0.000544 to 0.00065, n = 11)
+  prove, cached, in the winning slot               0.00165  (0.00125 to 0.00235, n = 2001)
+  verify, random win                                 0.897  (0.298 to 1.46, n = 2001)
+  verify, last win                                    1.47  (1.1 to 1.78, n = 1001)
+  reject a random ticket for the last slot           0.977  (0.67 to 1.39, n = 1001)
+  verify, slowest possible                            1.38  (1.05 to 1.88, n = 2001)
+lottery, a beacon in each slot, eight chains: ticket 128 B, public key 32 B, cached chain 16384 B
+  key generation                                     0.429  (0.313 to 0.59, n = 1001)
+  prove, cold, last win                               1.54  (1.42 to 2.52, n = 501)
+  find and prove a win, cached (mean of a life)      0.447  (0.402 to 0.487, n = 11)
+  evaluate one slot (mean of a life)               0.00052  (0.000466 to 0.000582, n = 11)
+  prove, cached, in the winning slot               0.00157  (0.00128 to 0.00221, n = 2001)
+  verify, random win                                 0.218  (0.102 to 0.394, n = 2001)
+  verify, last win                                   0.324  (0.25 to 0.484, n = 1001)
+  reject a random ticket for the last slot           0.213  (0.154 to 0.277, n = 1001)
+  verify, slowest possible                            0.41  (0.32 to 0.536, n = 2001)
+
+== run 5, Rust (the host took 9.0% of the core)
+Median ms (10th to 90th percentile), on 32-byte messages.
+Merkle table:
+  key generation                                 190.81271  (173.28839 to 219.45294)
+  prove, cached                                    0.15192  (0.13004 to 0.22080)
+  verify                                           0.01839  (0.01325 to 0.02200)
+chain tree:
+  key generation                                  37.82880  (34.42686 to 47.60754)
+  prove, cached                                    0.00156  (0.00123 to 0.00164)
+  prove, entering a new chain                      0.43143  (0.32621 to 0.58318)
+  verify, random slot                              0.22278  (0.05272 to 0.42386)
+  verify, slowest slot                             0.46398  (0.35583 to 0.58814)
+lottery, one beacon:
+  key generation                                   0.65929  (0.51938 to 0.87390)
+  find and prove a win, cached (mean of a life)    0.00219  (0.00188 to 0.00259)
+  verify, random win                               0.35464  (0.08592 to 0.68990)
+  verify, slowest possible                         1.15233  (0.99257 to 1.35237)
+lottery, a beacon in each slot, one chain:
+  key generation                                   1.37122  (1.10636 to 1.75923)
+  find and prove a win, cached (mean of a life)    0.54090  (0.52144 to 0.56873)
+  verify, random win                               1.15370  (0.42320 to 1.88667)
+  verify, slowest possible                         2.32282  (2.01014 to 3.31914)
+lottery, a beacon in each slot, eight chains:
+  key generation                                   0.24988  (0.19763 to 0.36462)
+  find and prove a win, cached (mean of a life)    0.59803  (0.56134 to 0.65119)
+  verify, random win                               0.35146  (0.14125 to 0.59331)
+  verify, slowest possible                         0.65372  (0.48832 to 0.85628)
+
+== run 5, C (the host took 4.2% of the core)
+Median ms (10th to 90th percentile, samples), on 32-byte messages. A cold prover starts from its seed.
+Merkle table: proof 656 B, public key 48 B, state 65568 B
+  key generation                                       154  (138 to 171, n = 21)
+  prove, cold                                          146  (139 to 159, n = 21)
+  evaluate                                         0.00131  (0.000898 to 0.00165, n = 2001)
+  prove, cached                                      0.141  (0.115 to 0.189, n = 5001)
+  verify                                            0.0198  (0.0148 to 0.0251, n = 2001)
+chain tree: proof 352 B, public key 32 B, state 98340 B
+  key generation                                      30.6  (28.1 to 34, n = 51)
+  prove, cold                                         28.8  (25.5 to 32.8, n = 51)
+  evaluate                                        0.000654  (0.000463 to 0.000888, n = 2001)
+  prove, cached                                   0.000702  (0.000508 to 0.00102, n = 2001)
+  prove, entering a new chain                        0.363  (0.227 to 0.444, n = 2001)
+  prove, interleaved, slowest slot                   0.352  (0.251 to 0.449, n = 2001)
+  verify, random slot                                0.169  (0.0382 to 0.323, n = 2001)
+  verify, slowest slot                               0.346  (0.242 to 0.465, n = 2001)
+lottery, one beacon: ticket 32 B, public key 32 B, cached chain 47936 B
+  key generation                                     0.466  (0.319 to 0.612, n = 1001)
+  prove, cold, last win                               3.33  (2.56 to 4.22, n = 501)
+  find and prove a win, cached (mean of a life)    0.00351  (0.00334 to 0.00355, n = 11)
+  verify, random win                                 0.293  (0.0589 to 0.571, n = 2001)
+  verify, last win                                   0.617  (0.494 to 0.776, n = 1001)
+  reject a random ticket for the last slot           0.496  (0.365 to 0.67, n = 1001)
+  verify, slowest possible                           0.864  (0.684 to 1.09, n = 2001)
+lottery, 64 beacons: ticket 32 B, public key 32 B, cached chain 47936 B
+  key generation                                     0.468  (0.338 to 0.603, n = 1001)
+  prove, cold, last win                               2.94  (2.25 to 3.82, n = 501)
+  find and prove a win, cached (mean of a life)    0.00279  (0.00261 to 0.00373, n = 11)
+  verify, random win                                  0.33  (0.0667 to 0.62, n = 2001)
+  verify, last win                                   0.609  (0.467 to 0.789, n = 1001)
+  reject a random ticket for the last slot           0.496  (0.335 to 0.635, n = 1001)
+  verify, slowest possible                           0.887  (0.642 to 1.13, n = 2001)
+lottery, a beacon in each slot, one chain: ticket 32 B, public key 32 B, cached chain 98304 B
+  key generation                                     0.969  (0.637 to 1.3, n = 1001)
+  prove, cold, last win                               3.36  (2.19 to 4.1, n = 501)
+  find and prove a win, cached (mean of a life)      0.517  (0.469 to 0.584, n = 11)
+  evaluate one slot (mean of a life)              0.000588  (0.000564 to 0.000633, n = 11)
+  prove, cached, in the winning slot               0.00138  (0.00097 to 0.00207, n = 2001)
+  verify, random win                                 0.793  (0.261 to 1.32, n = 2001)
+  verify, last win                                    1.41  (1.08 to 1.7, n = 1001)
+  reject a random ticket for the last slot            1.01  (0.705 to 1.35, n = 1001)
+  verify, slowest possible                            1.54  (1.26 to 1.88, n = 2001)
+lottery, a beacon in each slot, eight chains: ticket 128 B, public key 32 B, cached chain 16384 B
+  key generation                                     0.424  (0.34 to 0.547, n = 1001)
+  prove, cold, last win                               2.19  (1.86 to 2.74, n = 501)
+  find and prove a win, cached (mean of a life)      0.597  (0.536 to 0.641, n = 11)
+  evaluate one slot (mean of a life)               0.00055  (0.000505 to 0.000563, n = 11)
+  prove, cached, in the winning slot               0.00144  (0.000985 to 0.00214, n = 2001)
+  verify, random win                                  0.19  (0.0899 to 0.343, n = 2001)
+  verify, last win                                   0.326  (0.253 to 0.451, n = 1001)
+  reject a random ticket for the last slot             0.2  (0.149 to 0.287, n = 1001)
+  verify, slowest possible                           0.399  (0.28 to 0.505, n = 2001)
